@@ -1,0 +1,134 @@
+
+@import "tailwindcss";
+
+/* =====================================
+   DONATION RECEIPT PRINT STYLING
+===================================== */
+
+@media print {
+
+  @page {
+    size: 80mm auto;
+    margin: 3mm;
+  }
+
+  /* Hide the dashboard */
+  body * {
+    visibility: hidden !important;
+  }
+
+  /* Show only the receipt */
+  #receipt-print,
+  #receipt-print * {
+    visibility: visible !important;
+  }
+
+  /* Main receipt container */
+  #receipt-print {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+
+    width: 74mm !important;
+    box-sizing: border-box !important;
+
+    padding: 3mm !important;
+    margin: 0 !important;
+
+    background: white !important;
+    color: #111827 !important;
+
+    font-family: Arial, sans-serif !important;
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+    font-weight: 400 !important;
+
+    text-align: center !important;
+  }
+
+  /* Temple name */
+  #receipt-print h2 {
+    font-size: 19px !important;
+    font-weight: 800 !important;
+    margin-bottom: 4px !important;
+  }
+
+  /* Donation receipt heading */
+  #receipt-print h3 {
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    margin-bottom: 4px !important;
+  }
+
+  /* Marathi heading */
+  #receipt-print .text-orange-700 {
+    font-size: 19px !important;
+    font-weight: 800 !important;
+  }
+
+  /* Bold text */
+  #receipt-print .font-bold {
+    font-weight: 800 !important;
+  }
+
+  #receipt-print .font-semibold {
+    font-weight: 700 !important;
+  }
+
+  #receipt-print .font-medium {
+    font-weight: 600 !important;
+  }
+
+  /* Donation amount */
+  #receipt-print .text-2xl {
+    font-size: 25px !important;
+    font-weight: 800 !important;
+  }
+
+  /* Supporting text */
+  #receipt-print .text-sm {
+    font-size: 13px !important;
+  }
+
+  /* Main highlighted text */
+  #receipt-print .text-lg {
+    font-size: 17px !important;
+  }
+
+  /* Paragraph spacing */
+  #receipt-print p {
+    margin-bottom: 4px !important;
+  }
+
+  /* Keep receipt details in two columns */
+  #receipt-print .flex.justify-between {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+
+  /* Text alignment */
+  #receipt-print .text-left {
+    text-align: left !important;
+  }
+
+  #receipt-print .text-center {
+    text-align: center !important;
+  }
+
+  #receipt-print .text-right {
+    text-align: right !important;
+  }
+
+  /* Prevent long details from overflowing */
+  #receipt-print .font-medium,
+  #receipt-print .font-semibold {
+    overflow-wrap: anywhere !important;
+  }
+
+  /* Hide print and close buttons */
+  .no-print {
+    display: none !important;
+  }
+}
