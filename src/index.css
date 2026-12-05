@@ -8,8 +8,8 @@
 @media print {
 
   @page {
-    size: 80mm auto;
-    margin: 3mm;
+    size: 50mm auto;
+    margin: 2mm;
   }
 
   /* Hide the dashboard */
@@ -29,10 +29,10 @@
     left: 0 !important;
     top: 0 !important;
 
-    width: 74mm !important;
+    width: 50mm !important;
     box-sizing: border-box !important;
 
-    padding: 3mm !important;
+    padding: 2mm !important;
     margin: 0 !important;
 
     background: white !important;
