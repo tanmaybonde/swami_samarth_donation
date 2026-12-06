@@ -16,6 +16,16 @@ function VolunteerDashboard({ onLogout }) {
     const [amount, setAmount] = useState('')
     const [paymentMode, setPaymentMode] = useState('Cash')
 
+    const [donationSearch, setDonationSearch] = useState('')
+    const [donationProgramFilter, setDonationProgramFilter] = useState('All')
+    const [donationPaymentFilter, setDonationPaymentFilter] = useState('All')
+    const [donationStatusFilter, setDonationStatusFilter] = useState('All')
+    const [donationStartDate, setDonationStartDate] = useState('')
+    const [donationEndDate, setDonationEndDate] = useState('')
+    const [donationCurrentPage, setDonationCurrentPage] = useState(1)
+
+    const donationsPerPage = 10
+
     const [showForm, setShowForm] = useState(false)
     const [showUpiQr, setShowUpiQr] = useState(false)
     const [selectedReceipt, setSelectedReceipt] = useState(null)
@@ -127,7 +137,16 @@ function VolunteerDashboard({ onLogout }) {
     }
 
     useEffect(() => {
+        // Load donations when dashboard opens
         loadData()
+
+        // Automatically refresh every 30 seconds
+        const refreshInterval = setInterval(() => {
+            loadData()
+        }, 30000)
+
+        // Stop refreshing when dashboard closes
+        return () => clearInterval(refreshInterval)
     }, [])
 
 
@@ -292,6 +311,57 @@ function VolunteerDashboard({ onLogout }) {
         .filter((d) => d.payment_mode === 'Online')
         .reduce((total, d) => total + Number(d.amount), 0)
 
+    const filteredDonations = donations.filter((d) => {
+        const search = donationSearch.toLowerCase().trim()
+
+        const matchesSearch =
+            !search ||
+            d.donor_name?.toLowerCase().includes(search) ||
+            d.receipt_number?.toLowerCase().includes(search) ||
+            String(d.mobile ?? '').includes(search)
+
+        const matchesProgram =
+            donationProgramFilter === 'All' ||
+            d.program_name === donationProgramFilter
+
+        const matchesPayment =
+            donationPaymentFilter === 'All' ||
+            d.payment_mode === donationPaymentFilter
+
+        const status = d.is_voided ? 'voided' : d.payment_status
+
+        const matchesStatus =
+            donationStatusFilter === 'All' ||
+            status === donationStatusFilter
+
+        const donationDate = new Date(d.created_at)
+            .toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+
+        const matchesStartDate =
+            !donationStartDate || donationDate >= donationStartDate
+
+        const matchesEndDate =
+            !donationEndDate || donationDate <= donationEndDate
+
+        return (
+            matchesSearch &&
+            matchesProgram &&
+            matchesPayment &&
+            matchesStatus &&
+            matchesStartDate &&
+            matchesEndDate
+        )
+    })
+
+    const totalPages = Math.ceil(filteredDonations.length / donationsPerPage)
+
+    const startIndex = (donationCurrentPage - 1) * donationsPerPage
+
+    const paginatedDonations = filteredDonations.slice(
+        startIndex,
+        startIndex + donationsPerPage
+    )
+
     return (
         <div className="min-h-screen bg-[#faf6ed]">
             <header className="bg-[#8b3329] text-white p-5 shadow-md">
@@ -414,13 +484,117 @@ function VolunteerDashboard({ onLogout }) {
                     + Add Donation
                 </button>
 
+
                 <section className="bg-white border border-orange-100 rounded-2xl shadow-sm overflow-hidden">
                     <div className="p-5 border-b border-orange-100">
                         <h3 className="text-lg font-bold text-[#702b24]">
                             Recent Donations
                         </h3>
                         <p className="text-xs text-slate-400 mt-1">
-                            Latest donation records
+                            Search and filter donation records
+                        </p>
+
+                        {/* Search */}
+                        <input
+                            type="text"
+                            value={donationSearch}
+                            onChange={(e) => {
+                                setDonationSearch(e.target.value)
+                                setDonationCurrentPage(1)
+                            }}
+                            placeholder="Search donor, receipt number or mobile..."
+                            className="w-full mt-4 border border-orange-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300"
+                        />
+
+                        {/* Filters */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
+                            <select
+                                value={donationProgramFilter}
+                                onChange={(e) => {
+                                    setDonationProgramFilter(e.target.value)
+                                    setDonationCurrentPage(1)
+                                }}
+                                className="border border-orange-200 rounded-xl px-3 py-3 text-sm bg-white"
+                            >
+                                <option value="All">All Programs</option>
+                                {[...new Set(donations.map((d) => d.program_name).filter(Boolean))].map((name) => (
+                                    <option key={name} value={name}>{name}</option>
+                                ))}
+                            </select>
+
+                            <select
+                                value={donationPaymentFilter}
+                                onChange={(e) => {
+                                    setDonationPaymentFilter(e.target.value)
+                                    setDonationCurrentPage(1)
+                                }}
+                                className="border border-orange-200 rounded-xl px-3 py-3 text-sm bg-white"
+                            >
+                                <option value="All">All Payment Modes</option>
+                                <option value="Cash">Cash</option>
+                                <option value="Online">Online</option>
+                            </select>
+
+                            <select
+                                value={donationStatusFilter}
+                                onChange={(e) => {
+                                    setDonationStatusFilter(e.target.value)
+                                    setDonationCurrentPage(1)
+                                }}
+                                className="border border-orange-200 rounded-xl px-3 py-3 text-sm bg-white"
+                            >
+                                <option value="All">All Statuses</option>
+                                <option value="success">Success</option>
+                                <option value="pending">Pending</option>
+                                <option value="failed">Failed</option>
+                                <option value="voided">Voided</option>
+                            </select>
+
+                            <div>
+                                <label className="block text-xs text-slate-500 mb-1">Start Date</label>
+                                <input
+                                    type="date"
+                                    value={donationStartDate}
+                                    onChange={(e) => {
+                                        setDonationStartDate(e.target.value)
+                                        setDonationCurrentPage(1)
+                                    }}
+                                    className="w-full border border-orange-200 rounded-xl px-3 py-3 text-sm"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs text-slate-500 mb-1">End Date</label>
+                                <input
+                                    type="date"
+                                    value={donationEndDate}
+                                    onChange={(e) => {
+                                        setDonationEndDate(e.target.value)
+                                        setDonationCurrentPage(1)
+                                    }}
+                                    className="w-full border border-orange-200 rounded-xl px-3 py-3 text-sm"
+                                />
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setDonationSearch('')
+                                    setDonationProgramFilter('All')
+                                    setDonationPaymentFilter('All')
+                                    setDonationStatusFilter('All')
+                                    setDonationStartDate('')
+                                    setDonationEndDate('')
+                                    setDonationCurrentPage(1)
+                                }}
+                                className="bg-orange-50 text-[#8b3329] border border-orange-200 rounded-xl px-3 py-3 text-sm font-semibold"
+                            >
+                                Clear Filters
+                            </button>
+                        </div>
+
+                        <p className="text-xs text-slate-500 mt-4">
+                            Showing {filteredDonations.length} of {donations.length} donations
                         </p>
                     </div>
 
@@ -429,65 +603,93 @@ function VolunteerDashboard({ onLogout }) {
                             <p className="text-3xl mb-2">🙏</p>
                             No donations recorded yet.
                         </div>
-                    ) : (
-                        <div className="divide-y">
-                            {donations.map((d) => (
-                                <div
-                                    key={d.id}
-                                    className="p-4 flex justify-between items-center gap-3"
-                                >
-                                    <div className="min-w-0">
-                                        <p className="font-semibold text-slate-800 truncate">
-                                            {d.donor_name}
-                                        </p>
-                                        <p className="text-xs text-slate-500 mt-1">
-                                            {d.receipt_number} • {d.payment_mode}
-                                        </p>
-                                        <p className="text-xs text-slate-400 mt-1">
-                                            {new Date(d.created_at).toLocaleString('en-IN')}
-                                        </p>
-                                        {d.is_voided ? (
-                                            <span className="inline-block text-xs font-bold mt-2 px-2 py-1 rounded-full bg-red-100 text-red-700">
-                                                VOIDED
-                                            </span>
-                                        ) : (
-                                            <span className={`inline-block text-xs font-semibold mt-2 px-2 py-1 rounded-full ${d.payment_status === 'success'
-                                                ? 'bg-green-100 text-green-700'
-                                                : d.payment_status === 'failed'
-                                                    ? 'bg-red-100 text-red-700'
-                                                    : 'bg-yellow-100 text-yellow-700'
-                                                }`}>
-                                                {d.payment_status.toUpperCase()}
-                                            </span>
-                                        )}
-                                        {/* <span className={`inline-block text-xs font-semibold mt-2 px-2 py-1 rounded-full ${d.payment_status === 'success'
-                                            ? 'bg-green-100 text-green-700'
-                                            : d.payment_status === 'failed'
-                                                ? 'bg-red-100 text-red-700'
-                                                : 'bg-yellow-100 text-yellow-700'
-                                            }`}>
-                                            {d.payment_status.toUpperCase()}
-                                        </span> */}
-                                    </div>
-
-                                    <div className="text-right shrink-0">
-                                        <p className="font-bold text-slate-800">
-                                            ₹{Number(d.amount).toLocaleString('en-IN')}
-                                        </p>
-                                        {d.payment_status === 'success' && !d.is_voided && (
-                                            <button
-                                                onClick={() => setSelectedReceipt(d)}
-                                                className="text-[#8b3329] text-sm font-semibold mt-2"
-                                            >
-                                                View Receipt
-                                            </button>
-                                        )}
-                                    </div>
-                                </div>
-                            ))}
+                    ) : filteredDonations.length === 0 ? (
+                        <div className="text-center py-10 text-slate-400">
+                            No donations match your filters.
                         </div>
+                    ) : (
+                        <>
+                            <div className="divide-y">
+                                {paginatedDonations.map((d) => (
+                                    <div
+                                        key={d.id}
+                                        className="p-4 flex justify-between items-center gap-3"
+                                    >
+                                        <div className="min-w-0">
+                                            <p className="font-semibold text-slate-800 truncate">
+                                                {d.donor_name}
+                                            </p>
+                                            <p className="text-xs text-slate-500 mt-1">
+                                                {d.receipt_number} • {d.payment_mode}
+                                            </p>
+                                            <p className="text-xs text-slate-400 mt-1">
+                                                {new Date(d.created_at).toLocaleString('en-IN')}
+                                            </p>
+
+                                            {d.is_voided ? (
+                                                <span className="inline-block text-xs font-bold mt-2 px-2 py-1 rounded-full bg-red-100 text-red-700">
+                                                    VOIDED
+                                                </span>
+                                            ) : (
+                                                <span className={`inline-block text-xs font-semibold mt-2 px-2 py-1 rounded-full ${d.payment_status === 'success'
+                                                        ? 'bg-green-100 text-green-700'
+                                                        : d.payment_status === 'failed'
+                                                            ? 'bg-red-100 text-red-700'
+                                                            : 'bg-yellow-100 text-yellow-700'
+                                                    }`}>
+                                                    {d.payment_status.toUpperCase()}
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        <div className="text-right shrink-0">
+                                            <p className="font-bold text-slate-800">
+                                                ₹{Number(d.amount).toLocaleString('en-IN')}
+                                            </p>
+                                            {d.payment_status === 'success' && !d.is_voided && (
+                                                <button
+                                                    onClick={() => setSelectedReceipt(d)}
+                                                    className="text-[#8b3329] text-sm font-semibold mt-2"
+                                                >
+                                                    View Receipt
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* Pagination */}
+                            <div className="p-4 border-t border-orange-100 flex items-center justify-between gap-3">
+                                <p className="text-xs text-slate-500">
+                                    Page {donationCurrentPage} of {totalPages}
+                                </p>
+
+                                <div className="flex gap-2">
+                                    <button
+                                        type="button"
+                                        disabled={donationCurrentPage === 1}
+                                        onClick={() => setDonationCurrentPage((page) => page - 1)}
+                                        className="px-4 py-2 rounded-lg border border-orange-200 text-sm font-semibold disabled:opacity-40"
+                                    >
+                                        Previous
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        disabled={donationCurrentPage >= totalPages}
+                                        onClick={() => setDonationCurrentPage((page) => page + 1)}
+                                        className="px-4 py-2 rounded-lg bg-[#8b3329] text-white text-sm font-semibold disabled:opacity-40"
+                                    >
+                                        Next
+                                    </button>
+                                </div>
+                            </div>
+                        </>
                     )}
                 </section>
+
+
             </main>
 
             {/* DONATION DETAILS POPUP */}
