@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { supabase } from '../supabase'
 import { QRCodeSVG } from 'qrcode.react'
+import PrinterReceipt from './PrinterReceipt'
+import { toPng } from 'html-to-image'
+
 
 
 function VolunteerDashboard({ onLogout }) {
@@ -16,7 +19,8 @@ function VolunteerDashboard({ onLogout }) {
     const [showForm, setShowForm] = useState(false)
     const [showUpiQr, setShowUpiQr] = useState(false)
     const [selectedReceipt, setSelectedReceipt] = useState(null)
-
+    const printerReceiptRef = useRef(null)
+    const shouldReopenDonationRef = useRef(false)
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
@@ -36,6 +40,53 @@ function VolunteerDashboard({ onLogout }) {
             setShowUpiQr(false)
         }
     }, [paymentMode, donorName, amount])
+
+    useEffect(() => {
+        function handleReturnFromRawBT() {
+            if (
+                document.visibilityState === 'visible' &&
+                shouldReopenDonationRef.current
+            ) {
+                shouldReopenDonationRef.current = false
+                setSelectedReceipt(null)
+                setShowForm(true)
+            }
+        }
+
+        document.addEventListener('visibilitychange', handleReturnFromRawBT)
+        window.addEventListener('focus', handleReturnFromRawBT)
+        window.addEventListener('pageshow', handleReturnFromRawBT)
+
+        return () => {
+            document.removeEventListener('visibilitychange', handleReturnFromRawBT)
+            window.removeEventListener('focus', handleReturnFromRawBT)
+            window.removeEventListener('pageshow', handleReturnFromRawBT)
+        }
+    }, [])
+    // test print
+
+    async function printReceiptImage() {
+        try {
+            if (!printerReceiptRef.current) {
+                alert('Printer receipt is not available.')
+                return
+            }
+
+            const imageData = await toPng(printerReceiptRef.current, {
+                pixelRatio: 2,
+                backgroundColor: '#ffffff',
+            })
+
+            const rawbtUrl = 'rawbt:' + imageData
+
+            shouldReopenDonationRef.current = true
+            window.location.href = rawbtUrl
+
+        } catch (error) {
+            console.error('Receipt printing error:', error)
+            alert('Unable to generate receipt image.')
+        }
+    }
 
     async function loadData() {
         setError('')
@@ -65,6 +116,13 @@ function VolunteerDashboard({ onLogout }) {
             setError(donationResult.error.message)
         } else {
             setDonations(donationResult.data ?? [])
+            console.log(
+                'Volunteer donation void status:',
+                donationResult.data?.map(d => ({
+                    receipt: d.receipt_number,
+                    is_voided: d.is_voided
+                }))
+            )
         }
     }
 
@@ -121,6 +179,7 @@ function VolunteerDashboard({ onLogout }) {
 
         await loadData()
 
+
         if (paymentStatus === 'success') {
             setSelectedReceipt(data)
             setMessage('Donation saved successfully.')
@@ -129,7 +188,21 @@ function VolunteerDashboard({ onLogout }) {
         } else {
             setMessage('Donation saved as pending.')
         }
+
+
+        // if (paymentStatus === 'success') {
+        //     setSelectedReceipt(data)
+        //     setMessage('Donation saved successfully.')
+        // } else if (paymentStatus === 'failed') {
+        //     setMessage('Donation recorded as failed.')
+        // } else {
+        //     setMessage('Donation saved as pending.')
+        // }
     }
+
+
+
+
 
 
     function amountInWords(value) {
@@ -198,7 +271,8 @@ function VolunteerDashboard({ onLogout }) {
     const successfulDonations = donations.filter(
         (d) =>
             d.payment_status === 'success' &&
-            d.program_name === program
+            d.program_name === program &&
+            !d.is_voided
     )
 
     // const successfulDonations = donations.filter(
@@ -234,12 +308,22 @@ function VolunteerDashboard({ onLogout }) {
                         </p>
                     </div>
 
-                    <button
+                    <div className="flex items-center gap-2">
+
+                        <button
+                            onClick={onLogout}
+                            className="border border-white/50 rounded-lg px-3 py-2 text-sm"
+                        >
+                            Logout
+                        </button>
+                    </div>
+
+                    {/* <button
                         onClick={onLogout}
                         className="border border-white/50 rounded-lg px-3 py-2 text-sm"
                     >
                         Logout
-                    </button>
+                    </button> */}
                 </div>
             </header>
 
@@ -362,21 +446,35 @@ function VolunteerDashboard({ onLogout }) {
                                         <p className="text-xs text-slate-400 mt-1">
                                             {new Date(d.created_at).toLocaleString('en-IN')}
                                         </p>
-                                        <span className={`inline-block text-xs font-semibold mt-2 px-2 py-1 rounded-full ${d.payment_status === 'success'
+                                        {d.is_voided ? (
+                                            <span className="inline-block text-xs font-bold mt-2 px-2 py-1 rounded-full bg-red-100 text-red-700">
+                                                VOIDED
+                                            </span>
+                                        ) : (
+                                            <span className={`inline-block text-xs font-semibold mt-2 px-2 py-1 rounded-full ${d.payment_status === 'success'
+                                                ? 'bg-green-100 text-green-700'
+                                                : d.payment_status === 'failed'
+                                                    ? 'bg-red-100 text-red-700'
+                                                    : 'bg-yellow-100 text-yellow-700'
+                                                }`}>
+                                                {d.payment_status.toUpperCase()}
+                                            </span>
+                                        )}
+                                        {/* <span className={`inline-block text-xs font-semibold mt-2 px-2 py-1 rounded-full ${d.payment_status === 'success'
                                             ? 'bg-green-100 text-green-700'
                                             : d.payment_status === 'failed'
                                                 ? 'bg-red-100 text-red-700'
                                                 : 'bg-yellow-100 text-yellow-700'
                                             }`}>
                                             {d.payment_status.toUpperCase()}
-                                        </span>
+                                        </span> */}
                                     </div>
 
                                     <div className="text-right shrink-0">
                                         <p className="font-bold text-slate-800">
                                             ₹{Number(d.amount).toLocaleString('en-IN')}
                                         </p>
-                                        {d.payment_status === 'success' && (
+                                        {d.payment_status === 'success' && !d.is_voided && (
                                             <button
                                                 onClick={() => setSelectedReceipt(d)}
                                                 className="text-[#8b3329] text-sm font-semibold mt-2"
@@ -588,9 +686,9 @@ function VolunteerDashboard({ onLogout }) {
                                     || श्री स्वामी समर्थ ||
                                 </p>
 
-                          <h2 className="text-sm font-bold mt-1 whitespace-nowrap">
-                                        SHREE SWAMI SAMARTH DATTA MANDIR
-                                    </h2>
+                                <h2 className="text-sm font-bold mt-1 whitespace-nowrap">
+                                    SHREE SWAMI SAMARTH DATTA MANDIR
+                                </h2>
 
                                 <p className="text-sm">Hinjewadi, Pune</p>
 
@@ -602,9 +700,9 @@ function VolunteerDashboard({ onLogout }) {
                                     {selectedReceipt.program_name}
                                 </p>
 
-                                   <p className="text-right text-[8px] font-medium text-slate-600 mb-1">
-                                        Reg. No. Pune /0001500/2023
-                                    </p>
+                                <p className="text-right text-[8px] font-medium text-slate-600 mb-1">
+                                    Reg. No. Pune /0001500/2023
+                                </p>
                             </div>
 
                             {/* Receipt Information */}
@@ -681,8 +779,8 @@ function VolunteerDashboard({ onLogout }) {
                                 </p>
 
                                 <p className="font-bold mt-2">
-                                        ॥ श्री गुरुदेव दत्त ॥
-                                    </p>
+                                    ॥ श्री गुरुदेव दत्त ॥
+                                </p>
 
                             </div>
 
@@ -691,7 +789,7 @@ function VolunteerDashboard({ onLogout }) {
                         {/* Buttons */}
                         <div className="no-print flex gap-3 mt-4">
                             <button
-                                onClick={() => window.print()}
+                                onClick={printReceiptImage}
                                 className="flex-1 bg-[#8b3329] text-white rounded-lg py-3 font-semibold"
                             >
                                 Print Receipt
@@ -704,6 +802,36 @@ function VolunteerDashboard({ onLogout }) {
                                 Close
                             </button>
                         </div>
+
+                        {/* New 58mm Printer Template Preview */}
+                        <div className="mt-5 border-t border-dashed pt-4">
+                            <p className="text-center text-sm font-bold text-slate-700 mb-3">
+                                58mm Printer Template Preview
+                            </p>
+
+                            {/* <div className="flex justify-center">
+                                <PrinterReceipt
+                                    receipt={selectedReceipt}
+                                    amountInWords={amountInWords}
+                                    receiptRef={printerReceiptRef}
+                                /> */}
+                            <div
+                                style={{
+                                    position: 'fixed',
+                                    left: '-10000px',
+                                    top: 0,
+                                    width: '54mm',
+                                    background: '#ffffff',
+                                }}
+                            >
+                                <PrinterReceipt
+                                    receipt={selectedReceipt}
+                                    amountInWords={amountInWords}
+                                    receiptRef={printerReceiptRef}
+                                />
+                            </div>
+                        </div>
+
 
                     </div>
                 </div>

@@ -22,7 +22,9 @@ function AdminDashboard({ onLogout }) {
 
     const [showForm, setShowForm] = useState(false)
     const [selectedReceipt, setSelectedReceipt] = useState(null)
-
+    const [selectedDonation, setSelectedDonation] = useState(null)
+    const [voidReason, setVoidReason] = useState('')
+    const [voiding, setVoiding] = useState(false)
     const [donorName, setDonorName] = useState('')
     const [mobile, setMobile] = useState('')
     const [amount, setAmount] = useState('')
@@ -126,15 +128,25 @@ function AdminDashboard({ onLogout }) {
         setError('')
 
         // Calculate collection totals
-        const successful = filteredDonations.filter(
+        // Separate active and voided donations
+        const activeDonations = filteredDonations.filter(
+            (d) => !d.is_voided
+        )
+
+        const voidedDonations = filteredDonations.filter(
+            (d) => d.is_voided
+        )
+
+        // Calculate collection totals using active donations only
+        const successful = activeDonations.filter(
             (d) => d.payment_status === 'success'
         )
 
-        const pending = filteredDonations.filter(
+        const pending = activeDonations.filter(
             (d) => d.payment_status === 'pending'
         )
 
-        const failed = filteredDonations.filter(
+        const failed = activeDonations.filter(
             (d) => d.payment_status === 'failed'
         )
 
@@ -175,7 +187,8 @@ function AdminDashboard({ onLogout }) {
             ['Online Collection', onlineRecords.length, onlineCollection],
             ['Pending Donations', pending.length, getTotal(pending)],
             ['Failed Donations', failed.length, getTotal(failed)],
-            ['Total Donation Records', filteredDonations.length, getTotal(filteredDonations)],
+            ['Voided Donations', voidedDonations.length, getTotal(voidedDonations)],
+            ['Total Donation Records (Including Voided)', filteredDonations.length, getTotal(filteredDonations)],
         ]
 
         // Sheet 2: Donation Details
@@ -186,9 +199,13 @@ function AdminDashboard({ onLogout }) {
             'Mobile Number': d.mobile || '',
             'Program Name': d.program_name,
             'Payment Mode': d.payment_mode,
-            'Payment Status': d.payment_status.toUpperCase(),
+            'Payment Status': d.is_voided
+                ? 'VOIDED'
+                : d.payment_status.toUpperCase(),
             'Amount (INR)': formatAmount(d.amount),
             'Transaction Reference': d.transaction_reference || '',
+            'Void Reason': d.void_reason || '',
+            'Voided At': d.voided_at ? formatDate(d.voided_at) : '',
         }))
 
         // Sheet 3: Program-wise Collection
@@ -197,7 +214,7 @@ function AdminDashboard({ onLogout }) {
         ]
 
         const programReport = programNames.map((name) => {
-            const records = filteredDonations.filter(
+            const records = activeDonations.filter(
                 (d) =>
                     d.program_name === name &&
                     d.payment_status === 'success'
@@ -253,7 +270,7 @@ function AdminDashboard({ onLogout }) {
             )
 
             const successfulRecords = records.filter(
-                (d) => d.payment_status === 'success'
+                (d) => d.payment_status === 'success' && !d.is_voided
             )
 
             const cash = getTotal(
@@ -272,10 +289,13 @@ function AdminDashboard({ onLogout }) {
                 'Online Collection (INR)': online,
                 'Total Collection (INR)': cash + online,
                 'Pending Count': records.filter(
-                    (d) => d.payment_status === 'pending'
+                    (d) => !d.is_voided && d.payment_status === 'pending'
                 ).length,
                 'Failed Count': records.filter(
-                    (d) => d.payment_status === 'failed'
+                    (d) => !d.is_voided && d.payment_status === 'failed'
+                ).length,
+                'Voided Count': records.filter(
+                    (d) => d.is_voided
                 ).length,
             }
         })
@@ -306,6 +326,8 @@ function AdminDashboard({ onLogout }) {
             { wch: 18 },
             { wch: 18 },
             { wch: 25 },
+            { wch: 25 },
+            { wch: 22 },
         ]
 
         programSheet['!cols'] = [
@@ -329,6 +351,7 @@ function AdminDashboard({ onLogout }) {
             { wch: 22 },
             { wch: 22 },
             { wch: 22 },
+            { wch: 16 },
             { wch: 16 },
             { wch: 16 },
         ]
@@ -544,11 +567,44 @@ function AdminDashboard({ onLogout }) {
     }
 
 
+    async function voidDonation() {
+        if (!selectedDonation) return
+
+        if (!voidReason.trim()) {
+            setError('Please provide a reason for voiding this donation.')
+            return
+        }
+
+        setVoiding(true)
+        setError('')
+        setMessage('')
+
+        const { error } = await supabase.rpc('void_donation', {
+            p_donation_id: selectedDonation.id,
+            p_reason: voidReason.trim(),
+        })
+
+        setVoiding(false)
+
+        if (error) {
+            setError(error.message)
+            return
+        }
+
+        setSelectedDonation(null)
+        setVoidReason('')
+        setMessage('Donation successfully voided. It has been excluded from collection totals.')
+
+        await loadData()
+    }
+
+
     function getProgramCollection(programName) {
         const programDonations = donations.filter(
             (d) =>
                 d.program_name === programName &&
-                d.payment_status === 'success'
+                d.payment_status === 'success' &&
+                !d.is_voided
         )
 
         const cash = programDonations
@@ -565,7 +621,8 @@ function AdminDashboard({ onLogout }) {
     const activeProgramDonations = donations.filter(
         (d) =>
             d.program_name === program &&
-            d.payment_status === 'success'
+            d.payment_status === 'success' &&
+            !d.is_voided
     )
 
     const cashTotal = activeProgramDonations
@@ -581,7 +638,8 @@ function AdminDashboard({ onLogout }) {
     const successfulDonations = donations.filter(
         (d) =>
             d.program_name === program &&
-            d.payment_status === 'success'
+            d.payment_status === 'success' &&
+            !d.is_voided
     )
 
     const cashDonations = successfulDonations.filter(
@@ -930,6 +988,7 @@ function AdminDashboard({ onLogout }) {
                                         <th className="p-4">Status</th>
                                         <th className="p-4 text-right">Amount</th>
                                         <th className="p-4 text-center">Receipt</th>
+                                        <th className="p-4 text-center">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -953,17 +1012,61 @@ function AdminDashboard({ onLogout }) {
                                                 <td className="p-4">{d.donor_name}</td>
                                                 <td className="p-4">{d.program_name}</td>
                                                 <td className="p-4">{d.payment_mode}</td>
-                                                <td className="p-4">{d.payment_status}</td>
+                                                {/* <td className="p-4">{d.payment_status}</td> */}
+                                                <td className="p-4">
+                                                    {d.is_voided ? (
+                                                        <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-bold">
+                                                            VOIDED
+                                                        </span>
+                                                    ) : (
+                                                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${d.payment_status === 'success'
+                                                            ? 'bg-green-100 text-green-700'
+                                                            : d.payment_status === 'pending'
+                                                                ? 'bg-yellow-100 text-yellow-700'
+                                                                : 'bg-red-100 text-red-700'
+                                                            }`}>
+                                                            {d.payment_status.toUpperCase()}
+                                                        </span>
+                                                    )}
+                                                </td>
                                                 <td className="p-4 text-right font-semibold">
                                                     ₹{Number(d.amount).toLocaleString('en-IN')}
                                                 </td>
                                                 <td className="p-4 text-center">
-                                                    <button
-                                                        onClick={() => setSelectedReceipt(d)}
-                                                        className="text-orange-700 font-semibold hover:underline"
-                                                    >
-                                                        View / Print
-                                                    </button>
+                                                    {!d.is_voided ? (
+                                                        <button
+                                                            onClick={() => setSelectedReceipt(d)}
+                                                            className="text-orange-700 font-semibold hover:underline"
+                                                        >
+                                                            View / Print
+                                                        </button>
+                                                    ) : (
+                                                        <span className="text-red-600 text-xs font-bold">
+                                                            VOIDED
+                                                        </span>
+                                                    )}
+                                                </td>
+                                                <td className="p-4 text-center">
+                                                    {!d.is_voided && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setSelectedDonation(d)
+                                                                setVoidReason('')
+                                                                setError('')
+                                                                setMessage('')
+                                                            }}
+                                                            className="text-red-600 font-semibold hover:underline whitespace-nowrap"
+                                                        >
+                                                            Void Donation
+                                                        </button>
+                                                    )}
+
+                                                    {d.is_voided && (
+                                                        <span className="text-slate-400 text-xs font-semibold">
+                                                            Already Voided
+                                                        </span>
+                                                    )}
                                                 </td>
                                             </tr>
                                         ))}
@@ -1014,6 +1117,84 @@ function AdminDashboard({ onLogout }) {
                 )}
 
 
+                {selectedDonation && (
+                    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+                        <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl">
+                            <h2 className="text-xl font-bold text-red-700 mb-2">
+                                Void Donation
+                            </h2>
+
+                            <p className="text-sm text-slate-600 mb-4">
+                                This donation will be marked as void. It will remain in the
+                                records for audit purposes and will be excluded from collection totals.
+                            </p>
+
+                            <div className="bg-slate-50 border rounded-lg p-4 mb-4 space-y-2 text-sm">
+                                <p>
+                                    <span className="text-slate-500">Receipt No.: </span>
+                                    <strong>{selectedDonation.receipt_number || 'N/A'}</strong>
+                                </p>
+                                <p>
+                                    <span className="text-slate-500">Donor: </span>
+                                    <strong>{selectedDonation.donor_name}</strong>
+                                </p>
+                                <p>
+                                    <span className="text-slate-500">Amount: </span>
+                                    <strong>
+                                        ₹{Number(selectedDonation.amount).toLocaleString('en-IN')}
+                                    </strong>
+                                </p>
+                                <p>
+                                    <span className="text-slate-500">Payment: </span>
+                                    <strong>{selectedDonation.payment_mode}</strong>
+                                </p>
+                            </div>
+
+                            <label className="block text-sm font-semibold text-slate-700 mb-2">
+                                Reason for voiding
+                            </label>
+
+                            <textarea
+                                value={voidReason}
+                                onChange={(e) => setVoidReason(e.target.value)}
+                                placeholder="Example: Duplicate donation entry"
+                                rows={3}
+                                className="w-full border rounded-lg px-3 py-3 mb-3"
+                            />
+
+                            {error && (
+                                <p className="text-red-600 text-sm mb-3">{error}</p>
+                            )}
+
+                            <div className="flex gap-3">
+                                <button
+                                    type="button"
+                                    disabled={voiding}
+                                    onClick={voidDonation}
+                                    className="flex-1 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white py-3 rounded-lg font-semibold"
+                                >
+                                    {voiding ? 'Voiding...' : 'Confirm Void'}
+                                </button>
+
+                                <button
+                                    type="button"
+                                    disabled={voiding}
+                                    onClick={() => {
+                                        setSelectedDonation(null)
+                                        setVoidReason('')
+                                        setError('')
+                                    }}
+                                    className="border px-5 py-3 rounded-lg"
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+
+
                 {selectedReceipt && (
                     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 overflow-y-auto">
                         <div className="bg-white rounded-xl w-full max-w-md p-4 shadow-xl my-auto">
@@ -1022,7 +1203,7 @@ function AdminDashboard({ onLogout }) {
 
                                 {/* Temple Header */}
                                 <div className="text-center border-b border-dashed border-slate-400 pb-2">
-                                   
+
                                     {/* <img
                                         src="/images/swami-logo.png"
                                         alt="Swami Samarth"
@@ -1050,14 +1231,18 @@ function AdminDashboard({ onLogout }) {
                                     <p className="font-bold text-sm mt-2 tracking-wide">
                                         DONATION RECEIPT
                                     </p>
+                                    {selectedReceipt.is_voided && (
+                                        <p className="text-red-700 font-bold text-lg border-2 border-red-700 mt-2 py-1">
+                                            VOIDED
+                                        </p>
+                                    )}
 
-                                    
 
                                     <p className="text-sm font-semibold mt-1">
                                         {selectedReceipt.program_name}
                                     </p>
 
-                                     <p className="text-right text-[8px] font-medium text-slate-600 mb-1">
+                                    <p className="text-right text-[8px] font-medium text-slate-600 mb-1">
                                         Reg. No. Pune /0001500/2023
                                     </p>
                                 </div>
