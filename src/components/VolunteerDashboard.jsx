@@ -574,7 +574,143 @@ function VolunteerDashboard({ onLogout }) {
             )}
 
             {/* RECEIPT POPUP */}
+
+
             {selectedReceipt && (
+                <div className="fixed inset-0 z-[60] bg-black/70 flex items-center justify-center p-3 overflow-y-auto">
+                    <div className="bg-white rounded-xl w-full max-w-md p-4 shadow-2xl my-auto">
+
+                        <div id="receipt-print" className="receipt-paper text-slate-900">
+
+                            {/* Temple Header */}
+                            <div className="text-center border-b border-dashed border-slate-400 pb-2">
+                                <p className="text-orange-700 text-lg font-bold">
+                                    || श्री स्वामी समर्थ ||
+                                </p>
+
+                          <h2 className="text-sm font-bold mt-1 whitespace-nowrap">
+                                        SHREE SWAMI SAMARTH DATTA MANDIR
+                                    </h2>
+
+                                <p className="text-sm">Hinjewadi, Pune</p>
+
+                                <p className="font-bold text-sm mt-2 tracking-wide">
+                                    DONATION RECEIPT
+                                </p>
+
+                                <p className="text-sm font-semibold mt-1">
+                                    {selectedReceipt.program_name}
+                                </p>
+
+                                   <p className="text-right text-[8px] font-medium text-slate-600 mb-1">
+                                        Reg. No. Pune /0001500/2023
+                                    </p>
+                            </div>
+
+                            {/* Receipt Information */}
+                            <div className="py-2 text-sm space-y-2">
+
+                                <div className="flex justify-between gap-2">
+                                    <span className="font-medium">Receipt No.</span>
+                                    <span className="font-bold text-right">
+                                        {selectedReceipt.receipt_number}
+                                    </span>
+                                </div>
+
+                                <div className="flex justify-between gap-2">
+                                    <span className="font-medium">Date & Time</span>
+                                    <span className="font-medium text-right">
+                                        {new Date(selectedReceipt.created_at).toLocaleString('en-IN')}
+                                    </span>
+                                </div>
+
+                                <div className="border-t border-dashed border-slate-300 pt-2 space-y-2">
+
+                                    <div className="flex justify-between gap-2">
+                                        <span className="font-medium">Donor Name</span>
+                                        <span className="font-semibold text-right break-all">
+                                            {selectedReceipt.donor_name}
+                                        </span>
+                                    </div>
+
+                                    {selectedReceipt.mobile && (
+                                        <div className="flex justify-between gap-2">
+                                            <span className="font-medium">Mobile</span>
+                                            <span className="font-medium">
+                                                {selectedReceipt.mobile}
+                                            </span>
+                                        </div>
+                                    )}
+
+                                    <div className="flex justify-between gap-2">
+                                        <span className="font-medium">Payment Mode</span>
+                                        <span className="font-semibold">
+                                            {selectedReceipt.payment_mode}
+                                        </span>
+                                    </div>
+
+                                    <div className="flex justify-between gap-2">
+                                        <span className="font-medium">Payment Status</span>
+                                        <span className="font-bold">
+                                            {selectedReceipt.payment_status.toUpperCase()}
+                                        </span>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            {/* Donation Amount */}
+                            <div className="border-y-2 border-dashed border-slate-400 py-2 text-center">
+                                <p className="font-bold text-sm">
+                                    DONATION AMOUNT
+                                </p>
+
+                                <p className="font-bold text-2xl text-slate-900 mt-1">
+                                    ₹{Number(selectedReceipt.amount).toLocaleString('en-IN')}
+                                </p>
+
+                                <p className="text-sm mt-1">
+                                    {amountInWords(selectedReceipt.amount)}
+                                </p>
+                            </div>
+
+                            {/* Footer */}
+                            <div className="text-center pt-3">
+                                <p className="text-sm">
+                                    धन्यवाद! 🙏
+                                </p>
+
+                                <p className="font-bold mt-2">
+                                        ॥ श्री गुरुदेव दत्त ॥
+                                    </p>
+
+                            </div>
+
+                        </div>
+
+                        {/* Buttons */}
+                        <div className="no-print flex gap-3 mt-4">
+                            <button
+                                onClick={() => window.print()}
+                                className="flex-1 bg-[#8b3329] text-white rounded-lg py-3 font-semibold"
+                            >
+                                Print Receipt
+                            </button>
+
+                            <button
+                                onClick={() => setSelectedReceipt(null)}
+                                className="border rounded-lg px-5 py-3"
+                            >
+                                Close
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            )}
+
+
+            {/* {selectedReceipt && (
                 <div className="fixed inset-0 z-[60] bg-black/70 flex items-center justify-center p-3 overflow-y-auto">
                     <div className="bg-white rounded-xl w-full max-w-md p-5 shadow-2xl my-auto">
                         <div id="receipt-print" className="receipt-paper text-slate-900">
@@ -660,7 +796,7 @@ function VolunteerDashboard({ onLogout }) {
                         </div>
                     </div>
                 </div>
-            )}
+            )} */}
         </div>
     )
 
