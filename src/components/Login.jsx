@@ -29,14 +29,61 @@ function Login() {
     <div className="min-h-screen bg-[#faf6ed] flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-orange-100 p-8">
         <div className="text-center mb-8">
-          <div className="text-5xl mb-3">🙏</div>
+
+
+          <div className="text-center mb-3">
+
+            {/* Swami Samarth Logo */}
+            {/* <div className="flex justify-center mb-1">
+              <img
+                src="/images/swami-logo.png"
+                alt="श्री स्वामी समर्थ महाराज"
+                className="w-44 h- object-contain"
+              />
+            </div> */}
+            <div className="text-5xl mb-3">🙏</div>
+
+            <h1 className="text-2xl font-bold text-[#702b24]">
+              Shree Swami Samarth
+            </h1>
+
+            <p className="text-sm text-slate-500 mt-1">
+              Datta Mandir, Hinjewadi, Pune
+            </p>
+
+            <div className="w-16 h-1 bg-orange-400 rounded-full mx-auto mt-3" />
+
+            <h2 className="text-xl font-semibold text-slate-800 mt-3">
+              Welcome Back
+            </h2>
+
+            <p className="text-sm text-slate-500 mt-1">
+              Sign in to continue
+            </p>
+
+          </div>
+
+
+          
+          {/* 
+          <div className="flex flex-col items-center mb-6">
+            <div className="flex flex-col items-center mb-6">
+              <div className="flex flex-col items-center mb-4">
+                <img
+                  src="/images/swami-logo.png"
+                  alt="श्री स्वामी समर्थ महाराज"
+                  className="w-36 h-36 object-contain"
+                />
+              </div>
+            </div>
+          </div>
 
           <h1 className="text-2xl font-bold text-[#702b24]">
             Shree Swami Samarth
           </h1>
 
           <p className="text-sm text-slate-500 mt-2">
-            Dutta Mandir, Hinjewadi, Pune
+            Datta Mandir, Hinjewadi, Pune
           </p>
 
           <div className="w-16 h-1 bg-orange-400 rounded-full mx-auto mt-5" />
@@ -47,7 +94,7 @@ function Login() {
 
           <p className="text-sm text-slate-500 mt-1">
             Sign in to continue
-          </p>
+          </p>*/}
         </div>
 
         <form onSubmit={handleLogin} className="space-y-5">
