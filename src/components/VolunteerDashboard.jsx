@@ -98,21 +98,29 @@ function VolunteerDashboard({ onLogout }) {
         }
     }
 
+
     async function loadData() {
         setError('')
 
-        const [programResult, donationResult] = await Promise.all([
-            supabase
-                .from('programs')
-                .select('program_name')
-                .eq('is_active', true)
-                .maybeSingle(),
+        const [programResult, donationResult, deletedProgramsResult] =
+            await Promise.all([
+                supabase
+                    .from('programs')
+                    .select('program_name')
+                    .eq('is_active', true)
+                    .eq('is_deleted', false)
+                    .maybeSingle(),
 
-            supabase
-                .from('donations')
-                .select('*')
-                .order('created_at', { ascending: false }),
-        ])
+                supabase
+                    .from('donations')
+                    .select('*')
+                    .order('created_at', { ascending: false }),
+
+                supabase
+                    .from('programs')
+                    .select('program_name')
+                    .eq('is_deleted', true),
+            ])
 
         if (programResult.error) {
             setError(programResult.error.message)
@@ -124,17 +132,69 @@ function VolunteerDashboard({ onLogout }) {
 
         if (donationResult.error) {
             setError(donationResult.error.message)
+        } else if (deletedProgramsResult.error) {
+            setError(deletedProgramsResult.error.message)
         } else {
-            setDonations(donationResult.data ?? [])
+            const deletedProgramNames =
+                (deletedProgramsResult.data ?? []).map(
+                    (item) => item.program_name
+                )
+
+            const visibleDonations = (donationResult.data ?? []).filter(
+                (donation) =>
+                    !deletedProgramNames.includes(donation.program_name)
+            )
+
+            setDonations(visibleDonations)
+
             console.log(
                 'Volunteer donation void status:',
-                donationResult.data?.map(d => ({
+                visibleDonations.map(d => ({
                     receipt: d.receipt_number,
                     is_voided: d.is_voided
                 }))
             )
         }
     }
+
+
+    // async function loadData() {
+    //     setError('')
+
+    //     const [programResult, donationResult] = await Promise.all([
+    //         supabase
+    //             .from('programs')
+    //             .select('program_name')
+    //             .eq('is_active', true)
+    //             .maybeSingle(),
+
+    //         supabase
+    //             .from('donations')
+    //             .select('*')
+    //             .order('created_at', { ascending: false }),
+    //     ])
+
+    //     if (programResult.error) {
+    //         setError(programResult.error.message)
+    //     } else if (programResult.data) {
+    //         setProgram(programResult.data.program_name)
+    //     } else {
+    //         setError('No active program found. Please contact the administrator.')
+    //     }
+
+    //     if (donationResult.error) {
+    //         setError(donationResult.error.message)
+    //     } else {
+    //         setDonations(donationResult.data ?? [])
+    //         console.log(
+    //             'Volunteer donation void status:',
+    //             donationResult.data?.map(d => ({
+    //                 receipt: d.receipt_number,
+    //                 is_voided: d.is_voided
+    //             }))
+    //         )
+    //     }
+    // }
 
     useEffect(() => {
         // Load donations when dashboard opens
@@ -632,10 +692,10 @@ function VolunteerDashboard({ onLogout }) {
                                                 </span>
                                             ) : (
                                                 <span className={`inline-block text-xs font-semibold mt-2 px-2 py-1 rounded-full ${d.payment_status === 'success'
-                                                        ? 'bg-green-100 text-green-700'
-                                                        : d.payment_status === 'failed'
-                                                            ? 'bg-red-100 text-red-700'
-                                                            : 'bg-yellow-100 text-yellow-700'
+                                                    ? 'bg-green-100 text-green-700'
+                                                    : d.payment_status === 'failed'
+                                                        ? 'bg-red-100 text-red-700'
+                                                        : 'bg-yellow-100 text-yellow-700'
                                                     }`}>
                                                     {d.payment_status.toUpperCase()}
                                                 </span>

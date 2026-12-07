@@ -22,6 +22,10 @@ function AdminDashboard({ onLogout }) {
     const [newProgram, setNewProgram] = useState('Dutta Jayanti')
     const [programs, setPrograms] = useState([])
 
+    const [deletedProgramNames, setDeletedProgramNames] = useState([])
+    const [selectedProgramForDeletion, setSelectedProgramForDeletion] = useState(null)
+    const [deletingProgram, setDeletingProgram] = useState(false)
+
     const [showProgramForm, setShowProgramForm] = useState(false)
     const [programSaving, setProgramSaving] = useState(false)
     const [newProgramName, setNewProgramName] = useState('')
@@ -72,6 +76,7 @@ function AdminDashboard({ onLogout }) {
                     .from('programs')
                     .select('*')
                     .eq('is_active', true)
+                    .eq('is_deleted', false)
                     .maybeSingle(),
 
                 supabase
@@ -98,8 +103,24 @@ function AdminDashboard({ onLogout }) {
         if (programsResult.error) {
             setError(programsResult.error.message)
         } else {
-            setPrograms(programsResult.data ?? [])
+            const allPrograms = programsResult.data ?? []
+
+            setPrograms(
+                allPrograms.filter((item) => !item.is_deleted)
+            )
+
+            setDeletedProgramNames(
+                allPrograms
+                    .filter((item) => item.is_deleted)
+                    .map((item) => item.program_name)
+            )
         }
+
+        // if (programsResult.error) {
+        //     setError(programsResult.error.message)
+        // } else {
+        //     setPrograms(programsResult.data ?? [])
+        // }
     }
 
 
@@ -108,7 +129,7 @@ function AdminDashboard({ onLogout }) {
 
     function exportDonationReport() {
         // Apply the existing program and date filters
-        const filteredDonations = donations.filter((donation) => {
+        const filteredDonations = visibleDonations.filter((donation) => {
             const donationDate = new Date(donation.created_at).toLocaleDateString(
                 'en-CA',
                 { timeZone: 'Asia/Kolkata' }
@@ -574,6 +595,35 @@ function AdminDashboard({ onLogout }) {
     }
 
 
+    async function deleteProgram() {
+        if (!selectedProgramForDeletion) return
+
+        setDeletingProgram(true)
+        setError('')
+        setMessage('')
+
+        const { error } = await supabase.rpc('soft_delete_program', {
+            p_program_id: selectedProgramForDeletion.id,
+        })
+
+        setDeletingProgram(false)
+
+        if (error) {
+            setError(error.message)
+            return
+        }
+
+        setSelectedProgramForDeletion(null)
+
+        setMessage(
+            'Program deleted successfully. Its donations are excluded from reports.'
+        )
+
+        await loadData()
+    }
+
+
+
     async function voidDonation() {
         if (!selectedDonation) return
 
@@ -607,7 +657,7 @@ function AdminDashboard({ onLogout }) {
 
 
     function getProgramCollection(programName) {
-        const programDonations = donations.filter(
+        const programDonations = visibleDonations.filter(
             (d) =>
                 d.program_name === programName &&
                 d.payment_status === 'success' &&
@@ -625,7 +675,33 @@ function AdminDashboard({ onLogout }) {
         return { cash, online, total: cash + online }
     }
 
-    const activeProgramDonations = donations.filter(
+
+    // function getProgramCollection(programName) {
+    //     const programDonations = donations.filter(
+    //         (d) =>
+    //             d.program_name === programName &&
+    //             d.payment_status === 'success' &&
+    //             !d.is_voided
+    //     )
+
+    //     const cash = programDonations
+    //         .filter((d) => d.payment_mode === 'Cash')
+    //         .reduce((total, d) => total + Number(d.amount), 0)
+
+    //     const online = programDonations
+    //         .filter((d) => d.payment_mode === 'Online')
+    //         .reduce((total, d) => total + Number(d.amount), 0)
+
+    //     return { cash, online, total: cash + online }
+    // }
+
+
+    // Exclude donations belonging to deleted programs
+    const visibleDonations = donations.filter(
+        (d) => !deletedProgramNames.includes(d.program_name)
+    )
+
+    const activeProgramDonations = visibleDonations.filter(
         (d) =>
             d.program_name === program &&
             d.payment_status === 'success' &&
@@ -642,7 +718,7 @@ function AdminDashboard({ onLogout }) {
 
     const totalCollection = cashTotal + onlineTotal
 
-    const successfulDonations = donations.filter(
+    const successfulDonations = visibleDonations.filter(
         (d) =>
             d.program_name === program &&
             d.payment_status === 'success' &&
@@ -660,7 +736,7 @@ function AdminDashboard({ onLogout }) {
     const total = totalCollection
 
     // Filter donations
-    const filteredDonations = donations.filter((d) => {
+    const filteredDonations = visibleDonations.filter((d) => {
         const search = donationSearch.toLowerCase().trim()
 
         const matchesSearch =
@@ -702,6 +778,7 @@ function AdminDashboard({ onLogout }) {
             matchesEndDate
         )
     })
+
 
     // Pagination
     const totalPages = Math.ceil(filteredDonations.length / donationsPerPage)
@@ -887,7 +964,7 @@ function AdminDashboard({ onLogout }) {
                                                 })()}
                                             </div>
 
-                                            {item.is_active ? (
+                                            {/* {item.is_active ? (
                                                 <span className="bg-green-100 text-green-700 px-3 py-2 rounded-lg text-sm font-semibold w-fit">
                                                     Active
                                                 </span>
@@ -900,7 +977,38 @@ function AdminDashboard({ onLogout }) {
                                                 >
                                                     Activate
                                                 </button>
+                                            )} */}
+
+
+                                            {item.is_active ? (
+                                                <span className="bg-green-100 text-green-700 px-3 py-2 rounded-lg text-sm font-semibold w-fit">
+                                                    Active
+                                                </span>
+                                            ) : (
+                                                <div className="flex flex-wrap gap-2">
+                                                    <button
+                                                        type="button"
+                                                        disabled={programSaving}
+                                                        onClick={() => activateProgram(item.id)}
+                                                        className="border border-orange-600 text-orange-700 hover:bg-orange-50 disabled:opacity-50 px-4 py-2 rounded-lg text-sm font-semibold w-fit"
+                                                    >
+                                                        Activate
+                                                    </button>
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setSelectedProgramForDeletion(item)
+                                                            setError('')
+                                                            setMessage('')
+                                                        }}
+                                                        className="border border-red-600 text-red-700 hover:bg-red-50 px-4 py-2 rounded-lg text-sm font-semibold w-fit"
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </div>
                                             )}
+
                                         </div>
                                     ))}
 
@@ -1152,76 +1260,75 @@ function AdminDashboard({ onLogout }) {
                                     </tr>
                                 </thead>
 
-<tbody>
-    {paginatedDonations.map((d) => (
-        <tr key={d.id} className="border-t">
-            <td className="p-4 font-medium">{d.receipt_number}</td>
-            <td className="p-4">{d.donor_name}</td>
-            <td className="p-4">{d.program_name}</td>
-            <td className="p-4">{d.payment_mode}</td>
+                                <tbody>
+                                    {paginatedDonations.map((d) => (
+                                        <tr key={d.id} className="border-t">
+                                            <td className="p-4 font-medium">{d.receipt_number}</td>
+                                            <td className="p-4">{d.donor_name}</td>
+                                            <td className="p-4">{d.program_name}</td>
+                                            <td className="p-4">{d.payment_mode}</td>
 
-            <td className="p-4">
-                {d.is_voided ? (
-                    <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-bold">
-                        VOIDED
-                    </span>
-                ) : (
-                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                        d.payment_status === 'success'
-                            ? 'bg-green-100 text-green-700'
-                            : d.payment_status === 'pending'
-                                ? 'bg-yellow-100 text-yellow-700'
-                                : 'bg-red-100 text-red-700'
-                    }`}>
-                        {d.payment_status.toUpperCase()}
-                    </span>
-                )}
-            </td>
+                                            <td className="p-4">
+                                                {d.is_voided ? (
+                                                    <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-bold">
+                                                        VOIDED
+                                                    </span>
+                                                ) : (
+                                                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${d.payment_status === 'success'
+                                                        ? 'bg-green-100 text-green-700'
+                                                        : d.payment_status === 'pending'
+                                                            ? 'bg-yellow-100 text-yellow-700'
+                                                            : 'bg-red-100 text-red-700'
+                                                        }`}>
+                                                        {d.payment_status.toUpperCase()}
+                                                    </span>
+                                                )}
+                                            </td>
 
-            <td className="p-4 text-right font-semibold">
-                ₹{Number(d.amount).toLocaleString('en-IN')}
-            </td>
+                                            <td className="p-4 text-right font-semibold">
+                                                ₹{Number(d.amount).toLocaleString('en-IN')}
+                                            </td>
 
-            <td className="p-4 text-center">
-                {!d.is_voided ? (
-                    <button
-                        onClick={() => setSelectedReceipt(d)}
-                        className="text-orange-700 font-semibold hover:underline"
-                    >
-                        View / Print
-                    </button>
-                ) : (
-                    <span className="text-red-600 text-xs font-bold">
-                        VOIDED
-                    </span>
-                )}
-            </td>
+                                            <td className="p-4 text-center">
+                                                {!d.is_voided ? (
+                                                    <button
+                                                        onClick={() => setSelectedReceipt(d)}
+                                                        className="text-orange-700 font-semibold hover:underline"
+                                                    >
+                                                        View / Print
+                                                    </button>
+                                                ) : (
+                                                    <span className="text-red-600 text-xs font-bold">
+                                                        VOIDED
+                                                    </span>
+                                                )}
+                                            </td>
 
-            <td className="p-4 text-center">
-                {!d.is_voided ? (
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setSelectedDonation(d)
-                            setVoidReason('')
-                            setError('')
-                            setMessage('')
-                        }}
-                        className="text-red-600 font-semibold hover:underline whitespace-nowrap"
-                    >
-                        Void Donation
-                    </button>
-                ) : (
-                    <span className="text-slate-400 text-xs font-semibold">
-                        Already Voided
-                    </span>
-                )}
-            </td>
-        </tr>
-    ))}
-</tbody>
+                                            <td className="p-4 text-center">
+                                                {!d.is_voided ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setSelectedDonation(d)
+                                                            setVoidReason('')
+                                                            setError('')
+                                                            setMessage('')
+                                                        }}
+                                                        className="text-red-600 font-semibold hover:underline whitespace-nowrap"
+                                                    >
+                                                        Void Donation
+                                                    </button>
+                                                ) : (
+                                                    <span className="text-slate-400 text-xs font-semibold">
+                                                        Already Voided
+                                                    </span>
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
 
-                                               
+
                             </table>
                         </div>
                     )}
@@ -1585,6 +1692,173 @@ function AdminDashboard({ onLogout }) {
           </div>
         </div>
       )} */}
+
+
+                {selectedProgramForDeletion && (() => {
+                    const history = donations.filter(
+                        (d) => d.program_name === selectedProgramForDeletion.program_name
+                    )
+
+                    const successful = history.filter(
+                        (d) => d.payment_status === 'success' && !d.is_voided
+                    )
+
+                    const cash = successful
+                        .filter((d) => d.payment_mode === 'Cash')
+                        .reduce((sum, d) => sum + Number(d.amount), 0)
+
+                    const online = successful
+                        .filter((d) => d.payment_mode === 'Online')
+                        .reduce((sum, d) => sum + Number(d.amount), 0)
+
+                    const pending = history.filter(
+                        (d) => d.payment_status === 'pending' && !d.is_voided
+                    ).length
+
+                    const failed = history.filter(
+                        (d) => d.payment_status === 'failed' && !d.is_voided
+                    ).length
+
+                    const voided = history.filter((d) => d.is_voided).length
+
+                    return (
+                        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+                            <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5">
+
+                                <h2 className="text-xl font-bold text-slate-800">
+                                    Delete Program Preview
+                                </h2>
+
+                                <p className="text-sm text-slate-500 mt-2">
+                                    Review the donation history before deleting this program.
+                                </p>
+
+                                <div className="mt-4 bg-orange-50 border border-orange-200 rounded-xl p-4">
+                                    <p className="text-sm text-orange-700">Program Name</p>
+                                    <p className="text-lg font-bold text-slate-800">
+                                        {selectedProgramForDeletion.program_name}
+                                    </p>
+                                </div>
+
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+                                    <div className="bg-slate-50 rounded-xl p-3">
+                                        <p className="text-xs text-slate-500">Total Records</p>
+                                        <p className="text-xl font-bold">{history.length}</p>
+                                    </div>
+
+                                    <div className="bg-slate-50 rounded-xl p-3">
+                                        <p className="text-xs text-slate-500">Pending</p>
+                                        <p className="text-xl font-bold">{pending}</p>
+                                    </div>
+
+                                    <div className="bg-slate-50 rounded-xl p-3">
+                                        <p className="text-xs text-slate-500">Failed</p>
+                                        <p className="text-xl font-bold">{failed}</p>
+                                    </div>
+
+                                    <div className="bg-slate-50 rounded-xl p-3">
+                                        <p className="text-xs text-slate-500">Voided</p>
+                                        <p className="text-xl font-bold">{voided}</p>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-3 gap-3 mt-4">
+                                    <div>
+                                        <p className="text-xs text-slate-500">Cash</p>
+                                        <p className="font-bold text-slate-800">
+                                            ₹{cash.toLocaleString('en-IN')}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-xs text-slate-500">Online</p>
+                                        <p className="font-bold text-slate-800">
+                                            ₹{online.toLocaleString('en-IN')}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-xs text-slate-500">Total Collection</p>
+                                        <p className="font-bold text-green-700">
+                                            ₹{(cash + online).toLocaleString('en-IN')}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <h3 className="font-semibold text-slate-800 mt-6 mb-2">
+                                    Donation History
+                                </h3>
+
+                                <div className="border rounded-xl overflow-x-auto max-h-60 overflow-y-auto">
+                                    <table className="w-full text-sm">
+                                        <thead className="bg-slate-50 sticky top-0">
+                                            <tr>
+                                                <th className="p-2 text-left">Donor</th>
+                                                <th className="p-2 text-left">Payment</th>
+                                                <th className="p-2 text-left">Status</th>
+                                                <th className="p-2 text-right">Amount</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            {history.map((d) => (
+                                                <tr key={d.id} className="border-t">
+                                                    <td className="p-2">
+                                                        {d.donor_name}
+                                                    </td>
+                                                    <td className="p-2">
+                                                        {d.payment_mode}
+                                                    </td>
+                                                    <td className="p-2">
+                                                        {d.is_voided ? 'Voided' : d.payment_status}
+                                                    </td>
+                                                    <td className="p-2 text-right">
+                                                        ₹{Number(d.amount).toLocaleString('en-IN')}
+                                                    </td>
+                                                </tr>
+                                            ))}
+
+                                            {history.length === 0 && (
+                                                <tr>
+                                                    <td colSpan="4" className="p-4 text-center text-slate-500">
+                                                        No donation history found.
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <p className="text-sm text-red-600 mt-4">
+                                    Warning: This program will be hidden from the Admin Dashboard and reports.
+                                    Its donation records will remain محفوظ in the database.
+                                </p>
+
+                                <div className="flex flex-col sm:flex-row justify-end gap-3 mt-5">
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedProgramForDeletion(null)}
+                                        disabled={deletingProgram}
+                                        className="border border-slate-300 px-5 py-2 rounded-lg font-semibold text-slate-700"
+                                    >
+                                        Cancel
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={deleteProgram}
+                                        disabled={deletingProgram}
+                                        className="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg font-semibold disabled:opacity-50"
+                                    >
+                                        {deletingProgram ? 'Deleting...' : 'Confirm Delete'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                })()}
+
+
             </main>
         </div>
     )
