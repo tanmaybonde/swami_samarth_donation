@@ -371,7 +371,7 @@ function VolunteerDashboard({ onLogout }) {
                             || श्री स्वामी समर्थ ||
                         </p>
                         <h1 className="text-lg md:text-xl font-bold mt-1">
-                            Shree Swami Samarth Dutta Mandir
+                            Shree Swami Samarth Datta Mandir
                         </h1>
                         <p className="text-orange-100 text-sm">
                             Hinjewadi, Pune
@@ -822,7 +822,7 @@ function VolunteerDashboard({ onLogout }) {
                             UPI Payment
                         </h3>
                         <p className="text-sm text-slate-500 mt-2">
-                            Shree Swami Samarth Dutta Mandir
+                            Shree Swami Samarth Datta Mandir
                         </p>
                         <p className="text-3xl font-bold text-green-700 my-4">
                             ₹{Number(amount).toFixed(2)}
