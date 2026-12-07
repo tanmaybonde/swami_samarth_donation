@@ -181,7 +181,7 @@ function AdminDashboard({ onLogout }) {
 
         // Sheet 1: Collection Summary
         const summaryData = [
-            ['SHREE SWAMI SAMARTH DUTTA MANDIR'],
+            ['SHREE SWAMI SAMARTH DATTA MANDIR'],
             ['DONATION COLLECTION REPORT'],
             ['Program Filter', donationProgramFilter],
             ['Start Date', donationStartDate || 'All Dates'],
@@ -730,7 +730,7 @@ function AdminDashboard({ onLogout }) {
                     <div>
                         <p className="text-orange-100 text-sm">|| श्री स्वामी समर्थ ||</p>
                         <h1 className="text-xl md:text-2xl font-bold mt-1">
-                            Shree Swami Samarth Dutta Mandir
+                            Shree Swami Samarth Datta Mandir
                         </h1>
                         <p className="text-orange-100 text-sm mt-1">Hinjewadi, Pune</p>
                     </div>
@@ -1231,7 +1231,7 @@ function AdminDashboard({ onLogout }) {
                     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
                         <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl text-center">
                             <h2 className="text-xl font-bold text-gray-800 mb-2">UPI Payment</h2>
-                            <p className="text-gray-600 mb-1">Shree Swami Samarth Dutta Mandir</p>
+                            <p className="text-gray-600 mb-1">Shree Swami Samarth Datta Mandir</p>
                             <p className="text-2xl font-bold text-green-700 mb-4">
                                 ₹{Number(amount).toFixed(2)}
                             </p>
