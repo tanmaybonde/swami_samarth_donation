@@ -200,10 +200,10 @@ function VolunteerDashboard({ onLogout }) {
         // Load donations when dashboard opens
         loadData()
 
-        // Automatically refresh every 30 seconds
+        // Automatically refresh every 15 seconds
         const refreshInterval = setInterval(() => {
             loadData()
-        }, 30000)
+        }, 15000) 
 
         // Stop refreshing when dashboard closes
         return () => clearInterval(refreshInterval)
