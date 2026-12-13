@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { QRCodeSVG } from 'qrcode.react'
+import MahaprasadManagement from "./admin/MahaprasadManagement";
+import MahaprasadMenuSettings from "./admin/MahaprasadMenuSettings";
 import * as XLSX from 'xlsx'
 
 function AdminDashboard({ onLogout }) {
@@ -883,6 +885,8 @@ function AdminDashboard({ onLogout }) {
                             </span>
                         </button>
 
+                        
+
                         {showProgramManagement && (
                             <div className="mt-4 border-t pt-4">
                                 <div className="flex justify-end mb-4">
@@ -1020,6 +1024,9 @@ function AdminDashboard({ onLogout }) {
                         )}
                     </div>
                 </section>
+
+                {/* <MahaprasadManagement /> */}
+                <MahaprasadMenuSettings />
 
                 <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-7">
                     {[
