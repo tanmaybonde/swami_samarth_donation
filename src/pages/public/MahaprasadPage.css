@@ -1,0 +1,1572 @@
+
+/* =========================================
+   MAHAPRASAD PAGE - MAIN FOUNDATION
+   ========================================= */
+
+.mahaprasad-page,
+.mahaprasad-page * {
+    box-sizing: border-box;
+}
+
+.mahaprasad-page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 36px 16px;
+    overflow-x: clip;
+    background:
+        radial-gradient(circle at top, #fff1dc 0%, transparent 42%),
+        #fffaf4;
+    color: #352719;
+    font-family: Arial, sans-serif;
+}
+
+.mp-container {
+    width: 100%;
+    max-width: 760px;
+    min-width: 0;
+    margin: 0 auto;
+}
+
+.mp-container > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.mp-container input,
+.mp-container textarea,
+.mp-container select,
+.mp-container button {
+    max-width: 100%;
+    font-family: inherit;
+}
+
+.mp-container input,
+.mp-container textarea {
+    min-width: 0;
+    font-size: 16px;
+}
+
+.mp-container textarea {
+    resize: vertical;
+}
+
+/* =========================================
+   PAGE HEADER AND LOGO
+   ========================================= */
+
+.mp-header {
+    margin-bottom: 30px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.mp-logo {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 14px;
+}
+
+.mp-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.mp-mantra {
+    margin-bottom: 8px;
+    color: #b45309;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.mp-temple-name {
+    color: #876b4c;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.mp-header h1 {
+    margin: 12px 0;
+    color: #8b4513;
+    font-size: clamp(27px, 5vw, 36px);
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.5px;
+}
+
+.mp-subtitle,
+.mp-header p {
+    max-width: 520px;
+    margin: 7px auto 0;
+    color: #806b58;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.mp-header-decoration {
+    margin-top: 18px;
+    color: #c17a26;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* =========================================
+   CALENDAR CARD
+   ========================================= */
+
+.mp-calendar-card {
+    width: 100%;
+    padding: 28px;
+    border: 1px solid #f0dfca;
+    border-radius: 24px;
+    background: #ffffff;
+    box-shadow: 0 12px 35px rgba(103, 65, 25, 0.07);
+}
+
+.mp-calendar-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 26px;
+}
+
+.mp-section-label {
+    color: #b45309;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.mp-calendar-heading h2 {
+    margin-top: 7px;
+    color: #452c18;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.mp-calendar-heading p {
+    margin-top: 6px;
+    color: #8b7967;
+    font-size: 13px;
+}
+
+.mp-calendar-icon {
+    display: grid;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 15px;
+    background: #fff2df;
+    font-size: 23px;
+}
+
+.mp-month-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.mp-month-navigation h3 {
+    color: #57371e;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.mp-nav-button {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #eddfcf;
+    border-radius: 12px;
+    background: #fffaf4;
+    color: #9a4b0b;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.mp-nav-button:hover {
+    background: #ffedd5;
+}
+
+.mp-calendar-grid {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 9px;
+    text-align: center;
+}
+
+.mp-calendar-grid > * {
+    min-width: 0;
+}
+
+.mp-weekday {
+    padding: 10px 0;
+    color: #a18b75;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.mp-date {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 3px;
+    width: 100%;
+    min-width: 0;
+    min-height: 58px;
+    border: 1px solid #e7e2dc;
+    border-radius: 13px;
+    background: #f5f3f0;
+    color: #b5aca2;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    appearance: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.mp-date small {
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.mp-date.available,
+.mp-date.available:disabled {
+    border: 1px solid #bbf7d0;
+    background: #dcfce7;
+    color: #166534;
+    cursor: pointer;
+}
+
+.mp-date.available:hover {
+    background: #bbf7d0;
+    transform: translateY(-2px);
+}
+
+.mp-date.booked,
+.mp-date.booked:disabled {
+    border: 1px solid #fecaca;
+    background: #fee2e2;
+    color: #991b1b;
+    cursor: not-allowed;
+}
+
+.mp-date.unavailable,
+.mp-date.unavailable:disabled {
+    border: 1px solid #e7e2dc;
+    background: #f5f3f0;
+    color: #b5aca2;
+    cursor: not-allowed;
+}
+
+.mp-date.selected,
+.mp-date.selected:disabled {
+    border: 1px solid #a84b0b;
+    background: #c45b13;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(196, 91, 19, 0.25);
+}
+
+.mp-date:focus-visible,
+.mp-nav-button:focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 3px;
+}
+
+/* =========================================
+   CALENDAR LEGEND AND MESSAGES
+   ========================================= */
+
+.mp-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #f1e9df;
+}
+
+.mp-legend span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #786957;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.mp-legend i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.legend-green {
+    background: #22c55e;
+}
+
+.legend-red {
+    background: #ef4444;
+}
+
+.legend-grey {
+    background: #b8b1a8;
+}
+
+.mp-message,
+.mp-empty {
+    margin-top: 20px;
+    padding: 16px;
+    color: #8b7967;
+    font-size: 13px;
+    text-align: center;
+}
+
+.mp-empty span {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 27px;
+}
+
+.mp-error {
+    margin-top: 18px;
+    padding: 15px;
+    border-radius: 12px;
+    background: #fff1f2;
+    color: #be123c;
+    font-size: 13px;
+    text-align: center;
+}
+
+.mp-error button {
+    margin-top: 10px;
+    padding: 8px 15px;
+    border-radius: 8px;
+    background: #be123c;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+/* =========================================
+   SELECTED DATE / GENERAL CONTENT CARD
+   ========================================= */
+
+.mp-selected-card {
+    width: 100%;
+    min-width: 0;
+    margin-top: 24px;
+    padding: 22px;
+    border: 1px solid #f0dfca;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 5px 18px rgba(80, 45, 20, 0.05);
+}
+
+.mp-selected-icon {
+    display: grid;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    border-radius: 14px;
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 20px;
+}
+
+.mp-selected-card span {
+    color: #15803d;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.mp-selected-card h3 {
+    margin: 5px 0;
+    color: #166534;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.mp-selected-card p {
+    color: #4b805b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Date card with selected-date icon */
+.mp-selected-card:has(.mp-selected-icon) {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-color: #bbf7d0;
+    background: linear-gradient(135deg, #f0fdf4, #ffffff);
+}
+
+.mp-selected-card:has(.mp-selected-icon) > div:last-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.mp-selected-card:has(.mp-selected-icon) h3 {
+    color: #166534;
+}
+
+@media (max-width: 520px) {
+    .mp-selected-card {
+        padding: 17px;
+    }
+
+    .mp-selected-card:has(.mp-selected-icon) {
+        gap: 12px;
+    }
+
+    .mp-selected-icon {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* =========================================
+   FOOD AND SEVA SELECTION CARDS
+   ========================================= */
+
+.mp-selected-card .grid {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.mp-selected-card .grid button {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    padding: 21px;
+    border: 1px solid #eadfd2;
+    border-radius: 17px;
+    background: #ffffff;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.mp-selected-card .grid button:hover {
+    border-color: #e9a45d;
+    background: #fffaf3;
+    box-shadow: 0 6px 18px rgba(120, 53, 15, 0.08);
+    transform: translateY(-2px);
+}
+
+.mp-selected-card .grid button:focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 3px;
+}
+
+.mp-selected-card .grid button h4 {
+    margin-bottom: 5px;
+    color: #452c18;
+    font-size: 17px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.mp-selected-card .grid button p {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.mp-selected-card .grid button p.text-orange-700 {
+    font-size: 19px;
+    font-weight: 800;
+}
+
+@media (max-width: 520px) {
+    .mp-selected-card .grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .mp-selected-card .grid button {
+        padding: 18px;
+    }
+}
+
+/* =========================================
+   DEVOTEE FORM INPUTS
+   ========================================= */
+
+.mp-selected-card input:not([type="checkbox"]),
+.mp-selected-card textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 13px 15px;
+    border: 1px solid #e5d5c5;
+    border-radius: 12px;
+    background: #fffdf9;
+    color: #352719;
+    font-family: inherit;
+    font-size: 15px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mp-selected-card input:not([type="checkbox"]):focus,
+.mp-selected-card textarea:focus {
+    outline: none;
+    border-color: #c45b13;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(196, 91, 19, 0.12);
+}
+
+.mp-selected-card input::placeholder,
+.mp-selected-card textarea::placeholder {
+    color: #ad9c8a;
+}
+
+.mp-selected-card label {
+    color: #57371e;
+}
+
+.mp-selected-card textarea {
+    resize: vertical;
+    line-height: 1.6;
+}
+
+/* =========================================
+   REGISTRATION STEP PROGRESS
+   ========================================= */
+
+.mp-step-progress {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 28px 0;
+    padding: 18px 20px;
+    border: 1px solid #f1e4d7;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 4px 14px rgba(80, 45, 20, 0.05);
+}
+
+.mp-step {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    color: #9a8b7d;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    transition: color 0.2s ease;
+}
+
+.mp-step-number,
+.mp-step .step-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin: 0 auto 7px;
+    border: 2px solid #e7d8c8;
+    border-radius: 50%;
+    background: #f1eee9;
+    color: #817568;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.mp-step.active {
+    color: #c45b13;
+}
+
+.mp-step.active .mp-step-number,
+.mp-step.active .step-number {
+    border-color: #c45b13;
+    background: #c45b13;
+    color: #ffffff;
+}
+
+.mp-step.completed {
+    color: #23834b;
+}
+
+.mp-step.completed .mp-step-number,
+.mp-step.completed .step-number {
+    border-color: #15803d;
+    background: #15803d;
+    color: #ffffff;
+}
+
+.mp-step span {
+    display: block;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* =========================================
+   REGISTRATION NAVIGATION
+   ========================================= */
+
+.mp-step-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 24px 0;
+}
+
+.mp-back-button,
+.mp-next-button {
+    min-height: 48px;
+    padding: 13px 25px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.mp-back-button {
+    border: 1px solid #e5d5c5;
+    background: #ffffff;
+    color: #765b43;
+}
+
+.mp-back-button:hover:not(:disabled) {
+    border-color: #d6a77b;
+    background: #fff7ed;
+}
+
+.mp-next-button {
+    margin-left: auto;
+    border: 1px solid #a94b0d;
+    background: linear-gradient(135deg, #c45b13, #a94b0d);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(196, 91, 19, 0.18);
+}
+
+.mp-next-button:hover:not(:disabled) {
+    box-shadow: 0 7px 16px rgba(196, 91, 19, 0.23);
+    transform: translateY(-2px);
+}
+
+.mp-back-button:disabled,
+.mp-next-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.mp-back-button:focus-visible,
+.mp-next-button:focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 3px;
+}
+
+/* =========================================
+   INGREDIENT LIST
+   ========================================= */
+
+.mp-materials-grid {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.mp-material-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #f0dfca;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.mp-material-number {
+    display: grid;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: 8px;
+    background: #fff1dc;
+    color: #b45309;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.mp-material-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.mp-material-name {
+    color: #452c18;
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.mp-material-quantity {
+    color: #b45309;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.mp-material-toggle {
+    display: block;
+    margin: 14px auto 0;
+    padding: 9px 18px;
+    border: 1px solid #fed7aa;
+    border-radius: 10px;
+    background: #fff7ed;
+    color: #c2410c;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.mp-material-toggle:hover {
+    border-color: #fdba74;
+    background: #ffedd5;
+}
+
+/* =========================================
+   DEVOTEE DETAILS CARD
+   ========================================= */
+
+.mp-details-card {
+    width: 100%;
+    padding: 24px;
+    border: 1px solid #f0dfca;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 7px 24px rgba(124, 45, 18, 0.05);
+}
+
+.mp-premium-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.mp-premium-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border: 1px solid #fed7aa;
+    border-radius: 16px;
+    background: #ffedd5;
+    font-size: 25px;
+}
+
+.mp-premium-heading span {
+    color: #c2410c;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.mp-premium-heading h3 {
+    margin-top: 4px;
+    color: #431407;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.mp-premium-heading p {
+    margin-top: 3px;
+    color: #78716c;
+    font-size: 13px;
+}
+
+.mp-details-success {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 17px;
+    padding: 12px 15px;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    background: #f0fdf4;
+    color: #166534;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.mp-details-success span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    background: #dcfce7;
+}
+
+/* Name, mobile and address */
+
+.mp-devotee-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.mp-info-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    min-width: 68px;
+    flex-shrink: 0;
+
+    background: #fff0dc;
+    border: 1px solid #f4d2ad;
+    border-radius: 18px;
+
+    font-size: 38px;
+    line-height: 1;
+    text-align: center;
+}
+
+.mp-info-item {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.mp-info-item > div:last-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.mp-info-item small {
+    display: block;
+    color: #a16207;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+}
+
+.mp-info-item p {
+    margin-top: 5px;
+    color: #292524;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.mp-address-item {
+    grid-column: 1 / -1;
+}
+
+.mp-edit-details {
+    margin-top: 17px;
+    padding: 11px 18px;
+    border: 1px solid #fed7aa;
+    border-radius: 10px;
+    background: #fff7ed;
+    color: #c2410c;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.mp-edit-details:hover {
+    border-color: #fdba74;
+    background: #ffedd5;
+}
+
+/* =========================================
+   MODAL FOUNDATION
+   ========================================= */
+
+.mp-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
+}
+
+@keyframes mp-modal-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* =========================================
+   DEVOTEE DETAILS MODAL
+   ========================================= */
+
+.mp-devotee-modal {
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 26px;
+    border: 1px solid #f1dfca;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+    animation: mp-modal-enter 0.2s ease-out;
+}
+
+.mp-devotee-modal input,
+.mp-devotee-modal textarea {
+    width: 100%;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mp-devotee-modal input:focus,
+.mp-devotee-modal textarea:focus {
+    border-color: #ea580c;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12);
+}
+
+/* =========================================
+   FINANCIAL SEVA PAYMENT MODAL
+   ========================================= */
+
+.mp-payment-modal {
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 26px;
+    border: 1px solid #f1dfca;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+    animation: mp-modal-enter 0.2s ease-out;
+}
+
+.mp-payment-modal input[type="file"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #e5d5c5;
+    border-radius: 12px;
+    background: #fffaf5;
+    font-size: 13px;
+}
+
+.mp-payment-modal svg {
+    max-width: 100%;
+    height: auto;
+}
+
+/* =========================================
+   REGISTRATION SUCCESS SCREEN
+   ========================================= */
+
+.mp-success-card {
+    width: 100%;
+    margin: 28px 0;
+    padding: 36px 28px;
+    border: 1px solid #bbf7d0;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #f0fdf4, #ffffff);
+    box-shadow: 0 8px 28px rgba(22, 101, 52, 0.08);
+    text-align: center;
+}
+
+.mp-success-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #168044;
+    font-size: 36px;
+    font-weight: 700;
+}
+
+.mp-success-card h2 {
+    margin-bottom: 12px;
+    color: #166534;
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.mp-success-message {
+    max-width: 480px;
+    margin: 0 auto 24px;
+    color: #52665a;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.mp-success-details {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px;
+    border: 1px solid #e4eee5;
+    border-radius: 16px;
+    background: #f7faf7;
+    text-align: left;
+}
+
+.mp-success-details p {
+    padding: 9px 0;
+    border-bottom: 1px solid #e5eee6;
+    color: #47584b;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.mp-success-details p:last-child {
+    border-bottom: none;
+}
+
+.mp-success-note {
+    max-width: 480px;
+    margin: 20px auto;
+    color: #55715c;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.mp-success-download {
+    width: 100%;
+    max-width: 340px;
+    min-height: 46px;
+    padding: 14px 20px;
+    border-radius: 12px;
+    background: #23834b;
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.mp-success-download:hover {
+    background: #176b3a;
+}
+
+.mp-success-footer {
+    margin-top: 28px;
+    color: #a45a25;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* =========================================
+   FOOTER
+   ========================================= */
+
+.mp-footer {
+    padding: 30px 10px 10px;
+    text-align: center;
+}
+
+.mp-footer p {
+    margin-bottom: 8px;
+    color: #b45309;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.mp-footer span {
+    color: #9b8873;
+    font-size: 11px;
+}
+
+/* =========================================
+   RESPONSIVE - TABLET AND MOBILE
+   ========================================= */
+
+@media (max-width: 520px) {
+
+    .mahaprasad-page {
+        padding: 22px 12px;
+    }
+
+    .mp-container {
+        width: 100%;
+    }
+
+    /* Header */
+
+    .mp-header {
+        margin-bottom: 22px;
+    }
+
+    .mp-logo {
+        width: 88px;
+        height: 88px;
+    }
+
+    .mp-mantra {
+        font-size: 16px;
+    }
+
+    .mp-temple-name {
+        font-size: 11px;
+    }
+
+    .mp-header h1 {
+        font-size: 24px;
+    }
+
+    .mp-header p {
+        font-size: 13px;
+    }
+
+    /* Calendar */
+
+    .mp-calendar-card {
+        padding: 18px 12px;
+        border-radius: 19px;
+    }
+
+    .mp-calendar-heading {
+        align-items: flex-start;
+    }
+
+    .mp-calendar-heading h2 {
+        font-size: 20px;
+    }
+
+    .mp-calendar-grid {
+        gap: 5px;
+    }
+
+    .mp-date {
+        min-height: 47px;
+        border-radius: 9px;
+        font-size: 13px;
+    }
+
+    .mp-date small {
+        font-size: 8px;
+    }
+
+    .mp-weekday {
+        font-size: 10px;
+    }
+
+    .mp-legend {
+        justify-content: flex-start;
+        gap: 12px;
+    }
+
+    .mp-legend span {
+        font-size: 10px;
+    }
+
+    /* Step progress */
+
+    .mp-step-progress {
+        width: 100%;
+        gap: 3px;
+        margin: 20px 0;
+        padding: 14px 6px;
+    }
+
+    .mp-step {
+        gap: 5px;
+        text-align: center;
+    }
+
+    .mp-step span {
+        font-size: 10px;
+        overflow-wrap: anywhere;
+    }
+
+    .mp-step-number,
+    .mp-step .step-number {
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+    }
+
+    /* Navigation */
+
+    .mp-step-navigation {
+        width: 100%;
+        margin: 18px 0;
+    }
+
+    .mp-back-button,
+    .mp-next-button {
+        flex: 1;
+        min-width: 0;
+        min-height: 46px;
+        padding: 11px 14px;
+        font-size: 13px;
+    }
+
+    /* Content cards */
+
+    .mp-selected-card {
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .mp-selected-card .grid button {
+        padding: 17px;
+    }
+
+    /* Ingredients */
+
+    .mp-materials-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .mp-material-item {
+        padding: 11px;
+    }
+
+    /* Devotee details */
+
+    .mp-details-card {
+        padding: 18px;
+    }
+
+    .mp-premium-heading {
+        gap: 12px;
+    }
+
+    .mp-premium-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 22px;
+    }
+
+    .mp-premium-heading h3 {
+        font-size: 20px;
+    }
+
+    .mp-devotee-info-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .mp-address-item {
+        grid-column: auto;
+    }
+
+    .mp-info-item {
+        padding: 14px;
+    }
+
+    .mp-info-icon {
+        width: 62px;
+        height: 62px;
+        min-width: 62px;
+        font-size: 34px;
+    }
+
+    /* Modals */
+
+    .mp-devotee-modal,
+    .mp-payment-modal {
+        max-height: 92vh;
+        padding: 20px;
+        border-radius: 16px;
+    }
+
+    /* Success */
+
+    .mp-success-card {
+        padding: 24px 15px;
+        border-radius: 18px;
+    }
+
+    .mp-success-card h2 {
+        font-size: 21px;
+    }
+
+    .mp-success-details {
+        padding: 14px;
+    }
+}
+
+/* =========================================
+   VERY SMALL MOBILE SCREENS
+   ========================================= */
+
+@media (max-width: 360px) {
+
+    .mahaprasad-page {
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+
+    .mp-calendar-card {
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+
+    .mp-calendar-grid {
+        gap: 3px;
+    }
+
+    .mp-date {
+        min-height: 42px;
+        font-size: 12px;
+    }
+
+    .mp-date small {
+        font-size: 7px;
+    }
+
+    .mp-step-progress {
+        gap: 2px;
+        padding-right: 4px;
+        padding-left: 4px;
+    }
+
+    .mp-step span {
+        font-size: 9px;
+    }
+
+    .mp-step-number,
+    .mp-step .step-number {
+        width: 27px;
+        height: 27px;
+        font-size: 11px;
+    }
+
+    .mp-info-item {
+        gap: 14px;
+    }
+}
+
+
+/* Larger devotee information icons */
+.mp-info-item .mp-info-icon {
+    width: 68px !important;
+    height: 68px !important;
+    min-width: 68px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 42px !important;
+    line-height: 1 !important;
+    flex-shrink: 0 !important;
+    padding: 0 !important;
+}
+
+@media (max-width: 520px) {
+    .mp-info-item .mp-info-icon {
+        width: 60px !important;
+        height: 60px !important;
+        min-width: 60px !important;
+        font-size: 36px !important;
+    }
+}
+
+
+/* Remove background box behind devotee icons */
+.mp-info-item .mp-info-icon {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+
+    width: 55px !important;
+    height: 55px !important;
+    min-width: 55px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    font-size: 40px !important;
+    padding: 0 !important;
+}
+
+@media (max-width: 520px) {
+    .mp-info-item .mp-info-icon {
+        width: 48px !important;
+        height: 48px !important;
+        min-width: 48px !important;
+        font-size: 34px !important;
+    }
+}
+
+
+/* Better alignment and spacing for devotee details */
+.mp-info-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 16px !important;
+    padding: 18px 20px !important;
+}
+
+.mp-info-item > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.mp-info-item small {
+    display: block;
+    margin-bottom: 7px;
+    letter-spacing: 1px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.mp-info-item p {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+    .mp-info-item {
+        gap: 12px !important;
+        padding: 15px !important;
+    }
+
+    .mp-info-item p {
+        font-size: 15px;
+    }
+}
+
+/* Financial Seva popup - fit within screen */
+.mp-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.mp-payment-modal {
+    width: min(100%, 430px) !important;
+    max-height: calc(100dvh - 20px) !important;
+    height: auto !important;
+    overflow: hidden !important;
+    box-sizing: border-box;
+    padding: 14px !important;
+    margin: 0 !important;
+}
+
+/* Compact heading */
+.mp-payment-modal h3 {
+    font-size: 18px !important;
+    margin-top: 2px !important;
+}
+
+/* Compact QR card */
+.mp-payment-qr-card {
+    padding: 8px !important;
+    margin-top: 8px !important;
+}
+
+.mp-payment-qr-card svg {
+    width: 125px !important;
+    height: 125px !important;
+}
+
+.mp-payment-qr-card p {
+    margin-top: 4px !important;
+}
+
+/* Compact upload area */
+.mp-payment-upload {
+    margin-top: 10px !important;
+}
+
+.mp-payment-upload label {
+    margin-bottom: 5px !important;
+}
+
+.mp-payment-upload input[type="file"] {
+    padding: 6px !important;
+    font-size: 12px !important;
+}
+
+/* Submit button always in normal layout */
+.mp-payment-submit {
+    position: static !important;
+    display: block;
+    width: 100%;
+    margin-top: 10px !important;
+    padding: 10px !important;
+    box-shadow: none !important;
+}
+
+/* Smaller screens */
+@media (max-width: 520px) {
+    .mp-payment-modal {
+        width: calc(100vw - 20px) !important;
+        padding: 10px !important;
+    }
+
+    .mp-payment-qr-card svg {
+        width: 110px !important;
+        height: 110px !important;
+    }
+
+    .mp-payment-modal h3 {
+        font-size: 16px !important;
+    }
+
+    .mp-payment-upload {
+        margin-top: 8px !important;
+    }
+
+    .mp-payment-submit {
+        padding: 9px !important;
+        font-size: 14px !important;
+    }
+}
