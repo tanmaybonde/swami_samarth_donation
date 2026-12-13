@@ -4,6 +4,10 @@ import { supabase } from "../../supabase";
 import "./MahaprasadPage.css";
 import { QRCodeSVG } from "qrcode.react";
 import jsPDF from "jspdf";
+import html2pdf from "html2pdf.js";
+import html2canvas from "html2canvas";
+import "@fontsource/noto-sans-devanagari/400.css";
+import "@fontsource/noto-sans-devanagari/700.css";
 
 export default function MahaprasadPage() {
     const today = new Date();
@@ -352,76 +356,780 @@ export default function MahaprasadPage() {
     }
 
 
-    function downloadMaterialSevaPDF() {
+    async function downloadMaterialSevaPDF() {
         if (!materialRegistrationSuccess || !selectedFood || !selectedDate) {
             alert("Registration details are not available.");
             return;
         }
 
-        const doc = new jsPDF();
+        if (loadingMaterials) {
+            alert("Please wait while the ingredient list loads.");
+            return;
+        }
+
+        if (foodMaterials.length === 0) {
+            alert("No ingredients are available to include in the receipt.");
+            return;
+        }
+
+        const escapeHTML = (value) =>
+            String(value ?? "").replace(/[&<>"']/g, (char) => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+            })[char]);
 
         const formattedDate = new Date(
             `${selectedDate.seva_date}T00:00:00`
-        ).toLocaleDateString("en-IN", {
+        ).toLocaleDateString("mr-IN", {
             day: "2-digit",
             month: "long",
             year: "numeric",
         });
 
-        doc.setFontSize(17);
-        doc.setFont("helvetica", "bold");
-        doc.text("SHREE SWAMI SAMARTH DATTA MANDIR", 105, 20, {
-            align: "center",
-        });
+        const materialRows = foodMaterials.map((material, index) => `
+        <tr>
+            <td>${index + 1}</td>
+            <td>${escapeHTML(material.material_name)}</td>
+            <td>${escapeHTML(material.quantity)} ${escapeHTML(material.unit)}</td>
+        </tr>
+    `).join("");
 
-        doc.setFontSize(11);
-        doc.setFont("helvetica", "normal");
-        doc.text("Hinjewadi, Pune", 105, 28, { align: "center" });
+        const receipt = document.createElement("div");
 
-        doc.setFontSize(16);
-        doc.setFont("helvetica", "bold");
-        doc.text("MAHAPRASAD MATERIAL SEVA", 105, 42, {
-            align: "center",
-        });
+        receipt.style.cssText = `
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 794px;
+    background: #fffaf3;
+    color: #38291e;
+    font-family: "Noto Sans Devanagari", sans-serif;
+    box-sizing: border-box;
+    z-index: 99999;
+    pointer-events: none;
+`;
 
-        doc.setFontSize(11);
-        doc.setFont("helvetica", "normal");
+        receipt.innerHTML = `
+        <div style="
+            padding: 34px;
+            background: #fffaf3;
+            border: 3px solid #c46b25;
+            box-sizing: border-box;
+        ">
 
-        doc.text(`Reference Number: ${materialRegistrationSuccess}`, 15, 58);
-        doc.text(`Devotee Name: ${fullName}`, 15, 68);
-        doc.text(`Mobile Number: ${mobile}`, 15, 78);
-        doc.text(`Mahaprasad Date: ${formattedDate}`, 15, 88);
-        doc.text(`Food Option: ${selectedFood.food_type}`, 15, 98);
+            <!-- Mandir Header -->
+            <div style="
+                background: #a94f18;
+                color: white;
+                text-align: center;
+                padding: 25px 15px;
+                border-radius: 12px;
+            ">
+                <div style="font-size: 21px; font-weight: 700;">
+                    ॥ श्री स्वामी समर्थ ॥
+                </div>
 
-        doc.setFont("helvetica", "bold");
-        doc.text("REQUIRED MATERIALS", 15, 115);
+                <div style="font-size: 27px; font-weight: 700; margin-top: 10px;">
+                    श्री स्वामी समर्थ दत्त मंदिर
+                </div>
 
-        let y = 125;
+                <div style="font-size: 16px; margin-top: 5px;">
+                    हिंजवडी, पुणे
+                </div>
+            </div>
 
-        doc.setFont("helvetica", "normal");
+            <!-- Receipt Title -->
+            <div style="text-align: center; padding: 25px 0 18px;">
+                <div style="
+                    font-size: 24px;
+                    color: #a94f18;
+                    font-weight: 700;
+                ">
+                    महाप्रसाद साहित्य सेवा पावती
+                </div>
 
-        foodMaterials.forEach((material, index) => {
-            if (y > 270) {
-                doc.addPage();
-                y = 20;
+                <div style="font-size: 14px; color: #806b5b; margin-top: 6px;">
+                    नोंदणीची अधिकृत पावती
+                </div>
+            </div>
+
+            <!-- Reference Number -->
+            <div style="
+                background: #fcebd9;
+                border: 1px solid #e7bd91;
+                border-radius: 8px;
+                padding: 13px;
+                text-align: center;
+                font-size: 17px;
+                font-weight: 700;
+            ">
+                नोंदणी क्रमांक:
+                ${escapeHTML(materialRegistrationSuccess)}
+            </div>
+
+            <!-- Devotee Details -->
+            <div style="margin-top: 25px;">
+                <div style="
+                    color: #a94f18;
+                    font-size: 19px;
+                    font-weight: 700;
+                    border-bottom: 2px solid #e5c5a5;
+                    padding-bottom: 8px;
+                ">
+                    भक्ताची माहिती
+                </div>
+
+                <table style="
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-top: 12px;
+                    font-size: 16px;
+                ">
+                    <tr>
+                        <td style="padding: 9px; font-weight: 700; width: 32%;">
+                            भक्ताचे नाव
+                        </td>
+                        <td style="padding: 9px;">
+                            ${escapeHTML(fullName)}
+                        </td>
+                    </tr>
+                    <tr style="background: #fff1e3;">
+                        <td style="padding: 9px; font-weight: 700;">
+                            मोबाईल क्रमांक
+                        </td>
+                        <td style="padding: 9px;">
+                            ${escapeHTML(mobile)}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 9px; font-weight: 700;">
+                            महाप्रसाद दिनांक
+                        </td>
+                        <td style="padding: 9px;">
+                            ${escapeHTML(formattedDate)}
+                        </td>
+                    </tr>
+                    <tr style="background: #fff1e3;">
+                        <td style="padding: 9px; font-weight: 700;">
+                            महाप्रसादाचा प्रकार
+                        </td>
+                        <td style="padding: 9px;">
+                            ${escapeHTML(selectedFood.food_type)}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Materials -->
+            <div style="margin-top: 25px;">
+                <div style="
+                    color: #a94f18;
+                    font-size: 19px;
+                    font-weight: 700;
+                    border-bottom: 2px solid #e5c5a5;
+                    padding-bottom: 8px;
+                ">
+                    आवश्यक साहित्याची यादी
+                </div>
+
+                <table style="
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-top: 12px;
+                    font-size: 15px;
+                ">
+                    <thead>
+                        <tr style="background: #a94f18; color: white;">
+                            <th style="padding: 12px; text-align: center; width: 12%;">
+                                अ. क्र.
+                            </th>
+                            <th style="padding: 12px; text-align: left;">
+                                साहित्याचे नाव
+                            </th>
+                            <th style="padding: 12px; text-align: center; width: 25%;">
+                                आवश्यक प्रमाण
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${materialRows}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mandatory Sharing Instructions -->
+            <div style="
+                margin-top: 28px;
+                padding: 20px;
+                background: #fff0df;
+                border: 2px solid #c46b25;
+                border-radius: 10px;
+            ">
+                <div style="
+                    color: #a13f12;
+                    font-size: 20px;
+                    font-weight: 700;
+                    text-align: center;
+                    margin-bottom: 12px;
+                ">
+                    महत्त्वाची सूचना
+                </div>
+
+                <div style="font-size: 15px; line-height: 1.9;">
+                    आपली महाप्रसाद सेवा नोंदणी पूर्ण झाल्यानंतर कृपया
+                    खालील दोन्ही गोष्टी पाठवणे अनिवार्य आहे:
+                    <br/>
+                    १. ही महाप्रसाद नोंदणी पावती.
+                    <br/>
+                    २. देणगी / पेमेंट केल्याचा स्क्रीनशॉट.
+                </div>
+
+                <div style="
+                    margin-top: 18px;
+                    background: #a94f18;
+                    color: white;
+                    border-radius: 7px;
+                    padding: 14px;
+                    text-align: center;
+                ">
+                    <div style="font-size: 15px; font-weight: 700;">
+                        १. मंदिराचा अधिकृत WhatsApp क्रमांक
+                    </div>
+                    <div style="font-size: 25px; font-weight: 700; margin-top: 5px;">
+                        7276322376
+                    </div>
+                    <div style="font-size: 13px; margin-top: 5px;">
+                        या क्रमांकावर पाठवणे अनिवार्य आहे.
+                    </div>
+                </div>
+
+                <div style="
+                    margin-top: 18px;
+                    font-size: 16px;
+                    font-weight: 700;
+                    color: #a94f18;
+                ">
+                    २. खालीलपैकी कोणत्याही एका संपर्क व्यक्तीला पाठवणे अनिवार्य आहे:
+                </div>
+
+                <div style="
+                    margin-top: 10px;
+                    font-size: 15px;
+                    line-height: 2;
+                ">
+                    • मोहन वाकळे – 9604134243
+                    <br/>
+                    • निखिल सागर – 8208027040
+                    <br/>
+                    • निखिल शिखळपुरे – 9356008769
+                </div>
+
+                <div style="
+                    margin-top: 14px;
+                    padding: 11px;
+                    background: #f7dfc7;
+                    border-radius: 6px;
+                    color: #873b12;
+                    font-size: 14px;
+                    font-weight: 700;
+                    text-align: center;
+                ">
+                    मंदिराच्या अधिकृत WhatsApp क्रमांकावर
+                    आणि वरीलपैकी कोणत्याही एका संपर्क व्यक्तीला
+                    पावती व पेमेंट स्क्रीनशॉट पाठवणे अनिवार्य आहे.
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div style="
+                text-align: center;
+                margin-top: 30px;
+                padding-top: 18px;
+                border-top: 2px solid #e5c5a5;
+            ">
+                <div style="
+                    font-size: 23px;
+                    font-weight: 700;
+                    color: #a94f18;
+                ">
+                    ॥ जय श्री स्वामी समर्थ ॥
+                </div>
+
+                <div style="font-size: 13px; margin-top: 8px; color: #806b5b;">
+                    आपल्या सेवाभावी योगदानाबद्दल मनःपूर्वक धन्यवाद!
+                </div>
+
+                <div style="font-size: 12px; margin-top: 8px; color: #806b5b;">
+                    मंदिर संपर्क: 7276322376
+                </div>
+            </div>
+
+        </div>
+    `;
+
+        document.body.appendChild(receipt);
+
+        console.log("Receipt element:", receipt);
+        console.log("Receipt HTML:", receipt.innerHTML);
+        console.log("Receipt dimensions:", receipt.getBoundingClientRect());
+        console.log("Receipt text:", receipt.innerText);
+
+
+        try {
+            if (document.fonts?.ready) {
+                await document.fonts.ready;
             }
 
-            doc.text(
-                `${index + 1}. ${material.material_name} - ${material.quantity} ${material.unit}`,
-                20,
-                y
+            // Wait for the receipt to render completely
+            await new Promise((resolve) => {
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(resolve);
+                });
+            });
+
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+
+
+            const canvas = await html2canvas(receipt, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: "#fffaf3",
+                logging: true,
+                width: 794,
+                windowWidth: 794,
+                scrollX: 0,
+                scrollY: 0,
+            });
+
+            const imageData = canvas.toDataURL("image/jpeg", 0.98);
+
+            const pdf = new jsPDF({
+                orientation: "portrait",
+                unit: "mm",
+                format: "a4",
+            });
+
+            const pageWidth = pdf.internal.pageSize.getWidth();
+            const pageHeight = pdf.internal.pageSize.getHeight();
+
+            const margin = 8;
+
+            const availableWidth = pageWidth - margin * 2;
+            const availableHeight = pageHeight - margin * 2;
+
+            const scale = Math.min(
+                availableWidth / canvas.width,
+                availableHeight / canvas.height
             );
 
-            y += 9;
-        });
+            const pdfWidth = canvas.width * scale;
+            const pdfHeight = canvas.height * scale;
 
-        doc.setFont("helvetica", "bold");
-        doc.text("Jai Swami Samarth!", 105, y + 15, {
-            align: "center",
-        });
+            const x = (pageWidth - pdfWidth) / 2;
+            const y = (pageHeight - pdfHeight) / 2;
 
-        doc.save(`Mahaprasad-${materialRegistrationSuccess}.pdf`);
+            pdf.addImage(
+                imageData,
+                "JPEG",
+                x,
+                y,
+                pdfWidth,
+                pdfHeight
+            );
+
+            pdf.save(`Mahaprasad-${materialRegistrationSuccess}.pdf`);
+
+
+        } catch (error) {
+            console.error("PDF generation failed:", error);
+            alert("Unable to generate receipt. Please try again.");
+        } finally {
+            document.body.removeChild(receipt);
+        }
+
     }
+
+
+    async function downloadFinancialSevaPDF() {
+        if (!registrationSuccess || !selectedFood || !selectedDate) {
+            alert("Registration details are not available.");
+            return;
+        }
+
+        const escapeHTML = (value) =>
+            String(value ?? "").replace(/[&<>"']/g, (char) => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+            })[char]);
+
+        const formattedDate = new Date(
+            `${selectedDate.seva_date}T00:00:00`
+        ).toLocaleDateString("mr-IN", {
+            day: "2-digit",
+            month: "long",
+            year: "numeric",
+        });
+
+        const amount = Number(selectedFood.fixed_amount).toLocaleString("en-IN");
+
+        const receipt = document.createElement("div");
+
+        receipt.style.cssText = `
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 794px;
+        background: #fffaf3;
+        color: #38291e;
+        font-family: "Noto Sans Devanagari", sans-serif;
+        box-sizing: border-box;
+        z-index: 99999;
+        pointer-events: none;
+    `;
+
+        receipt.innerHTML = `
+        <div style="
+            padding: 34px;
+            background: #fffaf3;
+            border: 3px solid #c46b25;
+            box-sizing: border-box;
+        ">
+
+            <div style="
+                background: #a94f18;
+                color: white;
+                text-align: center;
+                padding: 25px 15px;
+                border-radius: 12px;
+            ">
+                <div style="font-size: 21px; font-weight: 700;">
+                    ॥ श्री स्वामी समर्थ ॥
+                </div>
+
+                <div style="font-size: 27px; font-weight: 700; margin-top: 10px;">
+                    श्री स्वामी समर्थ दत्त मंदिर
+                </div>
+
+                <div style="font-size: 16px; margin-top: 5px;">
+                    हिंजवडी, पुणे
+                </div>
+            </div>
+
+            <div style="text-align: center; padding: 25px 0 18px;">
+                <div style="
+                    font-size: 24px;
+                    color: #a94f18;
+                    font-weight: 700;
+                ">
+                    महाप्रसाद आर्थिक सेवा पावती
+                </div>
+
+                <div style="font-size: 14px; color: #806b5b; margin-top: 6px;">
+                    आर्थिक सेवा नोंदणीची पावती
+                </div>
+            </div>
+
+            <div style="
+                background: #fcebd9;
+                border: 1px solid #e7bd91;
+                border-radius: 8px;
+                padding: 13px;
+                text-align: center;
+                font-size: 17px;
+                font-weight: 700;
+            ">
+                नोंदणी क्रमांक:
+                ${escapeHTML(registrationSuccess)}
+            </div>
+
+            <div style="margin-top: 25px;">
+                <div style="
+                    color: #a94f18;
+                    font-size: 19px;
+                    font-weight: 700;
+                    border-bottom: 2px solid #e5c5a5;
+                    padding-bottom: 8px;
+                ">
+                    भक्ताची माहिती
+                </div>
+
+                <table style="
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-top: 12px;
+                    font-size: 16px;
+                ">
+                    <tr>
+                        <td style="padding: 10px; font-weight: 700; width: 35%;">
+                            भक्ताचे नाव
+                        </td>
+                        <td style="padding: 10px;">
+                            ${escapeHTML(fullName)}
+                        </td>
+                    </tr>
+                    <tr style="background: #fff1e3;">
+                        <td style="padding: 10px; font-weight: 700;">
+                            मोबाईल क्रमांक
+                        </td>
+                        <td style="padding: 10px;">
+                            ${escapeHTML(mobile)}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; font-weight: 700;">
+                            महाप्रसाद दिनांक
+                        </td>
+                        <td style="padding: 10px;">
+                            ${escapeHTML(formattedDate)}
+                        </td>
+                    </tr>
+                    <tr style="background: #fff1e3;">
+                        <td style="padding: 10px; font-weight: 700;">
+                            महाप्रसादाचा प्रकार
+                        </td>
+                        <td style="padding: 10px;">
+                            ${escapeHTML(selectedFood.food_type)}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; font-weight: 700;">
+                            सेवा प्रकार
+                        </td>
+                        <td style="padding: 10px;">
+                            आर्थिक सेवा (Financial Seva)
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div style="
+                margin-top: 25px;
+                padding: 20px;
+                background: #fcebd9;
+                border: 1px solid #e7bd91;
+                border-radius: 10px;
+                text-align: center;
+            ">
+                <div style="font-size: 17px; font-weight: 700; color: #a94f18;">
+                    सेवा रक्कम
+                </div>
+
+                <div style="
+                    font-size: 30px;
+                    font-weight: 700;
+                    color: #a94f18;
+                    margin-top: 8px;
+                ">
+                    ₹${amount}
+                </div>
+            </div>
+
+            <div style="
+                margin-top: 22px;
+                padding: 20px;
+                background: #fff0df;
+                border: 2px solid #c46b25;
+                border-radius: 10px;
+                text-align: center;
+            ">
+                <div style="
+                    font-size: 19px;
+                    font-weight: 700;
+                    color: #a94f18;
+                ">
+                    पेमेंटची स्थिती
+                </div>
+
+                <div style="
+                    margin-top: 12px;
+                    padding: 12px;
+                    background: #fff3cd;
+                    border: 1px solid #e5c56b;
+                    border-radius: 7px;
+                    color: #805b0b;
+                    font-size: 18px;
+                    font-weight: 700;
+                ">
+                    पेमेंट पडताळणी प्रलंबित
+                </div>
+
+                <div style="
+                    margin-top: 12px;
+                    font-size: 15px;
+                    line-height: 1.8;
+                ">
+                    आपला पेमेंट स्क्रीनशॉट प्राप्त झाला आहे.
+                    मंदिराच्या सेवेकऱ्यांकडून पेमेंटची पडताळणी झाल्यानंतर
+                    नोंदणीची स्थिती निश्चित केली जाईल.
+                </div>
+            </div>
+
+            <div style="
+                margin-top: 22px;
+                padding: 18px;
+                background: #fff0df;
+                border: 1px solid #e7bd91;
+                border-radius: 10px;
+            ">
+                <div style="
+                    font-size: 18px;
+                    font-weight: 700;
+                    color: #a94f18;
+                    text-align: center;
+                ">
+                    महत्त्वाची सूचना
+                </div>
+
+                <div style="font-size: 15px; line-height: 1.9; margin-top: 10px;">
+                    कृपया ही पावती आणि पेमेंट स्क्रीनशॉट खालील दोन्ही ठिकाणी पाठवा:
+                    <br/>
+                    १. मंदिराचा अधिकृत WhatsApp क्रमांक:
+                </div>
+
+                <div style="
+                    background: #a94f18;
+                    color: white;
+                    padding: 12px;
+                    border-radius: 7px;
+                    text-align: center;
+                    font-size: 22px;
+                    font-weight: 700;
+                    margin-top: 8px;
+                ">
+                    7276322376
+                </div>
+
+                <div style="font-size: 15px; font-weight: 700; margin-top: 15px; color: #a94f18;">
+                    २. खालीलपैकी कोणत्याही एका संपर्क व्यक्तीला:
+                </div>
+
+                <div style="font-size: 15px; line-height: 2; margin-top: 5px;">
+                    • मोहन वाकळे – 9604134243
+                    <br/>
+                    • निखिल सागर – 8208027040
+                    <br/>
+                    • निखिल शिखळपुरे – 9356008769
+                </div>
+
+                <div style="
+                    margin-top: 12px;
+                    padding: 10px;
+                    background: #f7dfc7;
+                    border-radius: 6px;
+                    color: #873b12;
+                    font-size: 14px;
+                    font-weight: 700;
+                    text-align: center;
+                ">
+                    मंदिराच्या अधिकृत क्रमांकावर आणि वरीलपैकी
+                    कोणत्याही एका संपर्क व्यक्तीला पावती व पेमेंट
+                    स्क्रीनशॉट पाठवणे अनिवार्य आहे.
+                </div>
+            </div>
+
+            <div style="
+                text-align: center;
+                margin-top: 30px;
+                padding-top: 18px;
+                border-top: 2px solid #e5c5a5;
+            ">
+                <div style="
+                    font-size: 23px;
+                    font-weight: 700;
+                    color: #a94f18;
+                ">
+                    ॥ जय श्री स्वामी समर्थ ॥
+                </div>
+
+                <div style="font-size: 13px; margin-top: 8px; color: #806b5b;">
+                    आपल्या सेवाभावी योगदानाबद्दल मनःपूर्वक धन्यवाद!
+                </div>
+
+                <div style="font-size: 12px; margin-top: 8px; color: #806b5b;">
+                    मंदिर संपर्क: 7276322376
+                </div>
+            </div>
+
+        </div>
+    `;
+
+        document.body.appendChild(receipt);
+
+        try {
+            if (document.fonts?.ready) {
+                await document.fonts.ready;
+            }
+
+            await new Promise((resolve) => {
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(resolve);
+                });
+            });
+
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+
+            const canvas = await html2canvas(receipt, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: "#fffaf3",
+                logging: true,
+                width: 794,
+                windowWidth: 794,
+                scrollX: 0,
+                scrollY: 0,
+            });
+
+            const imageData = canvas.toDataURL("image/jpeg", 0.98);
+
+            const pdf = new jsPDF({
+                orientation: "portrait",
+                unit: "mm",
+                format: "a4",
+            });
+
+            const pageWidth = pdf.internal.pageSize.getWidth();
+            const pageHeight = pdf.internal.pageSize.getHeight();
+
+            const margin = 8;
+            const availableWidth = pageWidth - margin * 2;
+            const availableHeight = pageHeight - margin * 2;
+
+            const scale = Math.min(
+                availableWidth / canvas.width,
+                availableHeight / canvas.height
+            );
+
+            const pdfWidth = canvas.width * scale;
+            const pdfHeight = canvas.height * scale;
+
+            const x = (pageWidth - pdfWidth) / 2;
+            const y = (pageHeight - pdfHeight) / 2;
+
+            pdf.addImage(
+                imageData,
+                "JPEG",
+                x,
+                y,
+                pdfWidth,
+                pdfHeight
+            );
+
+            pdf.save(`Financial-Mahaprasad-${registrationSuccess}.pdf`);
+
+        } catch (error) {
+            console.error("Financial Seva PDF generation failed:", error);
+            alert("Unable to generate Financial Seva receipt. Please try again.");
+        } finally {
+            document.body.removeChild(receipt);
+        }
+    }
+
 
 
     const upiId = import.meta.env.VITE_UPI_ID;
@@ -860,74 +1568,74 @@ export default function MahaprasadPage() {
                     </section>
                 )}
 
-                
-{bookingStep === 4 && selectedFood && selectedSeva && (
-    <section className="mp-selected-card mp-details-card">
-        <div className="w-full">
 
-            <div className="mp-premium-heading">
-                <div className="mp-premium-icon">🙏</div>
-                <div>
-                    <span>DEVOTEE INFORMATION</span>
-                    <h3>Your Details</h3>
-                    <p>Your information for this sacred seva</p>
-                </div>
-            </div>
+                {bookingStep === 4 && selectedFood && selectedSeva && (
+                    <section className="mp-selected-card mp-details-card">
+                        <div className="w-full">
 
-            {fullName && /^[6-9]\d{9}$/.test(mobile) ? (
-                <>
-                    <div className="mp-details-success">
-                        <span>✓</span>
-                        Details added successfully
-                    </div>
-
-                    <div className="mp-devotee-info-grid">
-
-                        <div className="mp-info-item">
-                            <span className="mp-info-icon">👤</span>
-                            <div>
-                                <small>DEVOTEE NAME</small>
-                                <p>{fullName}</p>
+                            <div className="mp-premium-heading">
+                                <div className="mp-premium-icon">🙏</div>
+                                <div>
+                                    <span>DEVOTEE INFORMATION</span>
+                                    <h3>Your Details</h3>
+                                    <p>Your information for this sacred seva</p>
+                                </div>
                             </div>
+
+                            {fullName && /^[6-9]\d{9}$/.test(mobile) ? (
+                                <>
+                                    <div className="mp-details-success">
+                                        <span>✓</span>
+                                        Details added successfully
+                                    </div>
+
+                                    <div className="mp-devotee-info-grid">
+
+                                        <div className="mp-info-item">
+                                            <span className="mp-info-icon">👤</span>
+                                            <div>
+                                                <small>DEVOTEE NAME</small>
+                                                <p>{fullName}</p>
+                                            </div>
+                                        </div>
+
+                                        <div className="mp-info-item">
+                                            <span className="mp-info-icon">📱</span>
+                                            <div>
+                                                <small>MOBILE NUMBER</small>
+                                                <p>{mobile}</p>
+                                            </div>
+                                        </div>
+
+                                        <div className="mp-info-item mp-address-item">
+                                            <span className="mp-info-icon">📍</span>
+                                            <div>
+                                                <small>ADDRESS</small>
+                                                <p>{address || "Not provided"}</p>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowDevoteeModal(true)}
+                                        className="mp-edit-details"
+                                    >
+                                        ✎ Edit Your Details
+                                    </button>
+                                </>
+                            ) : (
+                                <div className="rounded-xl border border-orange-200 bg-orange-50 p-4">
+                                    <p className="text-sm text-slate-700">
+                                        Please complete your details in the popup to continue with your Mahaprasad Seva.
+                                    </p>
+                                </div>
+                            )}
+
                         </div>
-
-                        <div className="mp-info-item">
-                            <span className="mp-info-icon">📱</span>
-                            <div>
-                                <small>MOBILE NUMBER</small>
-                                <p>{mobile}</p>
-                            </div>
-                        </div>
-
-                        <div className="mp-info-item mp-address-item">
-                            <span className="mp-info-icon">📍</span>
-                            <div>
-                                <small>ADDRESS</small>
-                                <p>{address || "Not provided"}</p>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <button
-                        type="button"
-                        onClick={() => setShowDevoteeModal(true)}
-                        className="mp-edit-details"
-                    >
-                        ✎ Edit Your Details
-                    </button>
-                </>
-            ) : (
-                <div className="rounded-xl border border-orange-200 bg-orange-50 p-4">
-                    <p className="text-sm text-slate-700">
-                        Please complete your details in the popup to continue with your Mahaprasad Seva.
-                    </p>
-                </div>
-            )}
-
-        </div>
-    </section>
-)}
+                    </section>
+                )}
 
 
                 {bookingStep === 4 && selectedSeva === "Material" && (
@@ -980,7 +1688,7 @@ export default function MahaprasadPage() {
                                         onClick={downloadMaterialSevaPDF}
                                         className="mt-4 w-full rounded-lg bg-green-700 px-5 py-3 font-semibold text-white"
                                     >
-                                        Download Material List PDF
+                                        Download Material Seva Receipt
                                     </button>
                                 </div>
                             )}
@@ -1075,12 +1783,24 @@ export default function MahaprasadPage() {
                             </p>
                         </div>
 
+
                         {selectedSeva === "Financial" && (
-                            <p className="mp-success-note">
-                                Your payment screenshot has been submitted. Temple
-                                volunteers will verify your payment.
-                            </p>
+                            <>
+                                <p className="mp-success-note">
+                                    Your payment screenshot has been submitted.
+                                    Temple volunteers will verify your payment.
+                                </p>
+
+                                <button
+                                    type="button"
+                                    onClick={downloadFinancialSevaPDF}
+                                    className="mp-success-download"
+                                >
+                                    Download Financial Seva Receipt
+                                </button>
+                            </>
                         )}
+
 
                         {selectedSeva === "Material" && (
                             <>
