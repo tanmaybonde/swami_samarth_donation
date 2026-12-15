@@ -69,7 +69,7 @@ export default function MahaprasadPage() {
 
         loadFoodOptions();
     }, [selectedDate]);
-    
+
     // Automatically refresh food options when admin changes templates or options
     useEffect(() => {
         if (!selectedDate?.mahaprasad_date_id) return;
@@ -614,114 +614,90 @@ export default function MahaprasadPage() {
                 </table>
             </div>
 
-            <!-- Mandatory Sharing Instructions -->
-            <div style="
-                margin-top: 28px;
-                padding: 20px;
-                background: #fff0df;
-                border: 2px solid #c46b25;
-                border-radius: 10px;
-            ">
-                <div style="
-                    color: #a13f12;
-                    font-size: 20px;
-                    font-weight: 700;
-                    text-align: center;
-                    margin-bottom: 12px;
-                ">
-                    महत्त्वाची सूचना
-                </div>
+            
+<!-- Mandatory Sharing Instructions -->
+<div style="
+  margin-top: 15px;
+  padding: 12px;
+  border: 1.5px solid #d97706;
+  border-radius: 8px;
+  background-color: #fffaf0;
+  font-family: 'Noto Sans Devanagari', sans-serif;
+  color: #333;
+">
 
-                <div style="font-size: 15px; line-height: 1.9;">
-                    आपली महाप्रसाद सेवा नोंदणी पूर्ण झाल्यानंतर कृपया
-                    खालील दोन्ही गोष्टी पाठवणे अनिवार्य आहे:
-                    <br/>
-                    १. ही महाप्रसाद नोंदणी पावती.
-                    <br/>
-                    २. देणगी / पेमेंट केल्याचा स्क्रीनशॉट.
-                </div>
+  <h3 style="
+    text-align: center;
+    color: #b45309;
+    font-size: 16px;
+    margin-bottom: 10px;
+  ">
+    महत्त्वाची सूचना
+  </h3>
 
-                <div style="
-                    margin-top: 18px;
-                    background: #a94f18;
-                    color: white;
-                    border-radius: 7px;
-                    padding: 14px;
-                    text-align: center;
-                ">
-                    <div style="font-size: 15px; font-weight: 700;">
-                        १. मंदिराचा अधिकृत WhatsApp क्रमांक
-                    </div>
-                    <div style="font-size: 25px; font-weight: 700; margin-top: 5px;">
-                        7276322376
-                    </div>
-                    <div style="font-size: 13px; margin-top: 5px;">
-                        या क्रमांकावर पाठवणे अनिवार्य आहे.
-                    </div>
-                </div>
+  <p style="font-size: 12px; line-height: 1.8; margin-bottom: 10px;">
+    कृपया आपली महाप्रसाद नोंदणी पावती आणि पेमेंट स्क्रीनशॉट
+    खाली दिलेल्या WhatsApp ग्रुपवर शेअर करावा.
+    जेणेकरून मंदिरातील सर्व सेवेकऱ्यांना आपली माहिती वेळेवर मिळेल.
+  </p>
 
-                <div style="
-                    margin-top: 18px;
-                    font-size: 16px;
-                    font-weight: 700;
-                    color: #a94f18;
-                ">
-                    २. खालीलपैकी कोणत्याही एका संपर्क व्यक्तीला पाठवणे अनिवार्य आहे:
-                </div>
+  <div style="
+    background-color: #e8f5e9;
+    border: 1px solid #25D366;
+    border-radius: 6px;
+    padding: 10px;
+    text-align: center;
+    margin-bottom: 12px;
+  ">
+    <p style="
+      font-size: 13px;
+      font-weight: bold;
+      color: #128C7E;
+      margin-bottom: 6px;
+    ">
+      WhatsApp Group - महाप्रसाद
+    </p>
 
-                <div style="
-                    margin-top: 10px;
-                    font-size: 15px;
-                    line-height: 2;
-                ">
-                    • मोहन वाकळे – 9604134243
-                    <br/>
-                    • निखिल सागर – 8208027040
-                    <br/>
-                    • निखिल शिखळपुरे – 9356008769
-                </div>
+    <p style="
+      font-size: 11px;
+      color: #075E54;
+      word-break: break-all;
+      margin: 0;
+    ">
+      https://chat.whatsapp.com/KKewBN0kHiC7KtWou8V3Nj
+    </p>
+  </div>
 
-                <div style="
-                    margin-top: 14px;
-                    padding: 11px;
-                    background: #f7dfc7;
-                    border-radius: 6px;
-                    color: #873b12;
-                    font-size: 14px;
-                    font-weight: 700;
-                    text-align: center;
-                ">
-                    मंदिराच्या अधिकृत WhatsApp क्रमांकावर
-                    आणि वरीलपैकी कोणत्याही एका संपर्क व्यक्तीला
-                    पावती व पेमेंट स्क्रीनशॉट पाठवणे अनिवार्य आहे.
-                </div>
-            </div>
+  <p style="
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 6px;
+  ">
+    आवश्यकतेनुसार खालील संपर्क क्रमांकांवरही संपर्क साधू शकता:
+  </p>
 
-            <!-- Footer -->
-            <div style="
-                text-align: center;
-                margin-top: 30px;
-                padding-top: 18px;
-                border-top: 2px solid #e5c5a5;
-            ">
-                <div style="
-                    font-size: 23px;
-                    font-weight: 700;
-                    color: #a94f18;
-                ">
-                    ॥ जय श्री स्वामी समर्थ ॥
-                </div>
+  <p style="font-size: 12px; line-height: 1.8; margin: 0;">
+    <strong>मंदिर अधिकृत WhatsApp:</strong> 7276322376<br/>
+    <strong>मोहन वाकळे:</strong> 9604134243<br/>
+    <strong>निखिल सागर:</strong> 8208027040<br/>
+    <strong>निखिल शिखळपुरे:</strong> 9356008769
+  </p>
 
-                <div style="font-size: 13px; margin-top: 8px; color: #806b5b;">
-                    आपल्या सेवाभावी योगदानाबद्दल मनःपूर्वक धन्यवाद!
-                </div>
+  <p style="
+    font-size: 11px;
+    font-weight: bold;
+    color: #b91c1c;
+    text-align: center;
+    margin-top: 12px;
+    margin-bottom: 0;
+  ">
+    कृपया पावती आणि पेमेंट स्क्रीनशॉट WhatsApp ग्रुपवर शेअर करणे विसरू नका.
+  </p>
 
-                <div style="font-size: 12px; margin-top: 8px; color: #806b5b;">
-                    मंदिर संपर्क: 7276322376
-                </div>
-            </div>
+</div>
+<!-- End Mandatory Sharing Instructions -->
 
-        </div>
+            
     `;
 
         document.body.appendChild(receipt);
@@ -962,155 +938,119 @@ export default function MahaprasadPage() {
                 </table>
             </div>
 
-            <div style="
-                margin-top: 25px;
-                padding: 20px;
-                background: #fcebd9;
-                border: 1px solid #e7bd91;
-                border-radius: 10px;
-                text-align: center;
-            ">
-                <div style="font-size: 17px; font-weight: 700; color: #a94f18;">
-                    सेवा रक्कम
-                </div>
+           <div style="
+    margin-top: 22px;
+    padding: 20px;
+    background: #fcebd9;
+    border: 1px solid #e7bd91;
+    border-radius: 10px;
+    text-align: center;
+">
+    <div style="
+        font-size: 18px;
+        font-weight: 700;
+        color: #a94f18;
+    ">
+        सेवा रक्कम
+    </div>
 
-                <div style="
-                    font-size: 30px;
-                    font-weight: 700;
-                    color: #a94f18;
-                    margin-top: 8px;
-                ">
-                    ₹${amount}
-                </div>
-            </div>
+    <div style="
+        font-size: 32px;
+        font-weight: 700;
+        color: #a94f18;
+        margin-top: 8px;
+    ">
+        ₹${amount}
+    </div>
+</div>               
 
-            <div style="
-                margin-top: 22px;
-                padding: 20px;
-                background: #fff0df;
-                border: 2px solid #c46b25;
-                border-radius: 10px;
-                text-align: center;
-            ">
-                <div style="
-                    font-size: 19px;
-                    font-weight: 700;
-                    color: #a94f18;
-                ">
-                    पेमेंटची स्थिती
-                </div>
+      
+<div style="
+    margin-top: 22px;
+    padding: 18px;
+    background: #fff0df;
+    border: 1px solid #e7bd91;
+    border-radius: 10px;
+">
 
-                <div style="
-                    margin-top: 12px;
-                    padding: 12px;
-                    background: #fff3cd;
-                    border: 1px solid #e5c56b;
-                    border-radius: 7px;
-                    color: #805b0b;
-                    font-size: 18px;
-                    font-weight: 700;
-                ">
-                    पेमेंट पडताळणी प्रलंबित
-                </div>
+    <div style="
+        font-size: 18px;
+        font-weight: 700;
+        color: #a94f18;
+        text-align: center;
+    ">
+        महत्त्वाची सूचना
+    </div>
 
-                <div style="
-                    margin-top: 12px;
-                    font-size: 15px;
-                    line-height: 1.8;
-                ">
-                    आपला पेमेंट स्क्रीनशॉट प्राप्त झाला आहे.
-                    मंदिराच्या सेवेकऱ्यांकडून पेमेंटची पडताळणी झाल्यानंतर
-                    नोंदणीची स्थिती निश्चित केली जाईल.
-                </div>
-            </div>
+    <div style="font-size: 15px; line-height: 1.9; margin-top: 10px;">
+        कृपया आपली महाप्रसाद नोंदणी पावती आणि पेमेंट स्क्रीनशॉट
+        खालील WhatsApp ग्रुपवर शेअर करावा, जेणेकरून मंदिरातील
+        सर्व सेवेकऱ्यांना आपली माहिती वेळेवर मिळेल.
+    </div>
 
-            <div style="
-                margin-top: 22px;
-                padding: 18px;
-                background: #fff0df;
-                border: 1px solid #e7bd91;
-                border-radius: 10px;
-            ">
-                <div style="
-                    font-size: 18px;
-                    font-weight: 700;
-                    color: #a94f18;
-                    text-align: center;
-                ">
-                    महत्त्वाची सूचना
-                </div>
-
-                <div style="font-size: 15px; line-height: 1.9; margin-top: 10px;">
-                    कृपया ही पावती आणि पेमेंट स्क्रीनशॉट खालील दोन्ही ठिकाणी पाठवा:
-                    <br/>
-                    १. मंदिराचा अधिकृत WhatsApp क्रमांक:
-                </div>
-
-                <div style="
-                    background: #a94f18;
-                    color: white;
-                    padding: 12px;
-                    border-radius: 7px;
-                    text-align: center;
-                    font-size: 22px;
-                    font-weight: 700;
-                    margin-top: 8px;
-                ">
-                    7276322376
-                </div>
-
-                <div style="font-size: 15px; font-weight: 700; margin-top: 15px; color: #a94f18;">
-                    २. खालीलपैकी कोणत्याही एका संपर्क व्यक्तीला:
-                </div>
-
-                <div style="font-size: 15px; line-height: 2; margin-top: 5px;">
-                    • मोहन वाकळे – 9604134243
-                    <br/>
-                    • निखिल सागर – 8208027040
-                    <br/>
-                    • निखिल शिखळपुरे – 9356008769
-                </div>
-
-                <div style="
-                    margin-top: 12px;
-                    padding: 10px;
-                    background: #f7dfc7;
-                    border-radius: 6px;
-                    color: #873b12;
-                    font-size: 14px;
-                    font-weight: 700;
-                    text-align: center;
-                ">
-                    मंदिराच्या अधिकृत क्रमांकावर आणि वरीलपैकी
-                    कोणत्याही एका संपर्क व्यक्तीला पावती व पेमेंट
-                    स्क्रीनशॉट पाठवणे अनिवार्य आहे.
-                </div>
-            </div>
-
-            <div style="
-                text-align: center;
-                margin-top: 30px;
-                padding-top: 18px;
-                border-top: 2px solid #e5c5a5;
-            ">
-                <div style="
-                    font-size: 23px;
-                    font-weight: 700;
-                    color: #a94f18;
-                ">
-                    ॥ जय श्री स्वामी समर्थ ॥
-                </div>
-
-                <div style="font-size: 13px; margin-top: 8px; color: #806b5b;">
-                    आपल्या सेवाभावी योगदानाबद्दल मनःपूर्वक धन्यवाद!
-                </div>
-
-                <div style="font-size: 12px; margin-top: 8px; color: #806b5b;">
-                    मंदिर संपर्क: 7276322376
-                </div>
-            </div>
-
+    <div style="
+        margin-top: 12px;
+        padding: 12px;
+        background: #e8f5e9;
+        border: 1px solid #25D366;
+        border-radius: 7px;
+        text-align: center;
+    ">
+        <div style="
+            font-size: 16px;
+            font-weight: 700;
+            color: #128C7E;
+        ">
+            WhatsApp Group - महाप्रसाद
         </div>
+
+        <div style="
+            font-size: 13px;
+            color: #075E54;
+            margin-top: 8px;
+            word-break: break-all;
+        ">
+            https://chat.whatsapp.com/KKewBN0kHiC7KtWou8V3Nj
+        </div>
+    </div>
+
+    <div style="
+        font-size: 15px;
+        font-weight: 700;
+        margin-top: 15px;
+        color: #a94f18;
+    ">
+        आवश्यकतेनुसार खालील संपर्क क्रमांकांवरही संपर्क साधू शकता:
+    </div>
+
+    <div style="font-size: 15px; line-height: 2; margin-top: 5px;">
+        <strong>मंदिर अधिकृत WhatsApp:</strong> 7276322376
+        <br/>
+        • मोहन वाकळे – 9604134243
+        <br/>
+        • निखिल सागर – 8208027040
+        <br/>
+        • निखिल शिखळपुरे – 9356008769
+    </div>
+
+    <div style="
+        margin-top: 12px;
+        padding: 10px;
+        background: #f7dfc7;
+        border-radius: 6px;
+        color: #873b12;
+        font-size: 14px;
+        font-weight: 700;
+        text-align: center;
+    ">
+        कृपया पावती आणि पेमेंट स्क्रीनशॉट WhatsApp ग्रुपवर शेअर करणे विसरू नका.
+    </div>
+</div>
+
+
+            </div>
+
+            
     `;
 
         document.body.appendChild(receipt);
