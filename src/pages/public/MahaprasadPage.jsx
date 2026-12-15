@@ -69,6 +69,50 @@ export default function MahaprasadPage() {
 
         loadFoodOptions();
     }, [selectedDate]);
+    
+    // Automatically refresh food options when admin changes templates or options
+    useEffect(() => {
+        if (!selectedDate?.mahaprasad_date_id) return;
+
+        const refreshFoodOptions = async () => {
+            // Refresh calendar first so database synchronization runs
+            await loadCalendar();
+
+            // Then fetch the latest food options
+            await loadFoodOptions();
+        };
+
+        const channel = supabase
+            .channel(`mahaprasad-live-${selectedDate.mahaprasad_date_id}`)
+            .on(
+                "postgres_changes",
+                {
+                    event: "*",
+                    schema: "public",
+                    table: "mahaprasad_food_options",
+                    filter: `mahaprasad_date_id=eq.${selectedDate.mahaprasad_date_id}`,
+                },
+                () => {
+                    loadFoodOptions();
+                }
+            )
+            .on(
+                "postgres_changes",
+                {
+                    event: "*",
+                    schema: "public",
+                    table: "mahaprasad_food_templates",
+                },
+                () => {
+                    refreshFoodOptions();
+                }
+            )
+            .subscribe();
+
+        return () => {
+            supabase.removeChannel(channel);
+        };
+    }, [selectedDate]);
 
     useEffect(() => {
         if (!selectedFood) {
@@ -164,10 +208,10 @@ export default function MahaprasadPage() {
 
 
     async function loadFoodOptions() {
+        if (!selectedDate?.mahaprasad_date_id) return;
+
         setLoadingFoodOptions(true);
         setFoodError("");
-        setFoodOptions([]);
-        setSelectedFood(null);
 
         const { data, error } = await supabase
             .from("mahaprasad_food_options")
@@ -179,7 +223,17 @@ export default function MahaprasadPage() {
         if (error) {
             setFoodError(error.message);
         } else {
-            setFoodOptions(data || []);
+            const updatedOptions = data || [];
+
+            setFoodOptions(updatedOptions);
+
+            setSelectedFood((currentSelected) => {
+                if (!currentSelected) return null;
+
+                return updatedOptions.find(
+                    (food) => food.id === currentSelected.id
+                ) || null;
+            });
         }
 
         setLoadingFoodOptions(false);
