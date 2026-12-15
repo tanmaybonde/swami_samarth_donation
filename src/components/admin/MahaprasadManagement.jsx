@@ -26,6 +26,7 @@ export default function MahaprasadManagement() {
     loadDates();
   }, []);
 
+
   async function addDate(e) {
     e.preventDefault();
     setMessage("");
@@ -49,30 +50,78 @@ export default function MahaprasadManagement() {
 
     setLoading(true);
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    try {
+      // 1. Fetch the latest food templates
+      const { data: templates, error: templateError } = await supabase
+        .from("mahaprasad_food_templates")
+        .select("food_type, fixed_amount, is_enabled")
+        .order("food_type");
 
-    const { error } = await supabase
-      .from("mahaprasad_dates")
-      .insert({
-        seva_date: newDate,
-        is_open: true,
-        created_by: user?.id,
-      });
+      if (templateError) {
+        throw templateError;
+      }
 
-    if (error) {
-      setMessage(error.code === "23505"
-        ? "This Thursday is already configured."
-        : error.message);
-    } else {
-      setMessage("Mahaprasad date added successfully.");
+      if (!templates || templates.length === 0) {
+        throw new Error("No food templates found. Please configure the menu first.");
+      }
+
+      // 2. Get the logged-in admin
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      // 3. Create the Mahaprasad date
+      const { data: dateData, error: dateError } = await supabase
+        .from("mahaprasad_dates")
+        .insert({
+          seva_date: newDate,
+          is_open: true,
+          created_by: user?.id,
+        })
+        .select("id")
+        .single();
+
+      if (dateError) {
+        throw dateError;
+      }
+
+      // 4. Copy all current templates to this date
+      const foodOptions = templates.map((template) => ({
+        mahaprasad_date_id: dateData.id,
+        food_type: template.food_type,
+        fixed_amount: template.fixed_amount,
+        is_enabled: template.is_enabled,
+      }));
+
+      const { error: foodError } = await supabase
+        .from("mahaprasad_food_options")
+        .insert(foodOptions);
+
+      if (foodError) {
+        // Remove the newly created date if food options could not be added
+        await supabase
+          .from("mahaprasad_dates")
+          .delete()
+          .eq("id", dateData.id);
+
+        throw foodError;
+      }
+
+      setMessage("Mahaprasad date and food options added successfully.");
       setNewDate("");
       await loadDates();
-    }
 
-    setLoading(false);
+    } catch (error) {
+      setMessage(
+        error.code === "23505"
+          ? "This Thursday is already configured."
+          : error.message
+      );
+    } finally {
+      setLoading(false);
+    }
   }
+
 
   return (
     <section className="bg-white rounded-2xl border shadow-sm p-5 mt-6">
@@ -137,11 +186,10 @@ export default function MahaprasadManagement() {
                 )}
               </span>
 
-              <span className={`text-xs font-semibold px-3 py-1 rounded-full ${
-                date.is_open
+              <span className={`text-xs font-semibold px-3 py-1 rounded-full ${date.is_open
                   ? "bg-green-100 text-green-700"
                   : "bg-slate-100 text-slate-600"
-              }`}>
+                }`}>
                 {date.is_open ? "Open" : "Closed"}
               </span>
             </div>
