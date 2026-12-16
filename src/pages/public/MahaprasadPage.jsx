@@ -641,32 +641,44 @@ export default function MahaprasadPage() {
     जेणेकरून मंदिरातील सर्व सेवेकऱ्यांना आपली माहिती वेळेवर मिळेल.
   </p>
 
-  <div style="
-    background-color: #e8f5e9;
+  
+<div style="
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 14px;
+    padding: 14px;
+    background: #e8f5e9;
     border: 1px solid #25D366;
-    border-radius: 6px;
-    padding: 10px;
+    border-radius: 8px;
     text-align: center;
-    margin-bottom: 12px;
-  ">
-    <p style="
-      font-size: 13px;
-      font-weight: bold;
-      color: #128C7E;
-      margin-bottom: 6px;
-    ">
-      WhatsApp Group - महाप्रसाद
-    </p>
+">
 
-    <p style="
-      font-size: 11px;
-      color: #075E54;
-      word-break: break-all;
-      margin: 0;
+    <div style="
+        font-size: 16px;
+        font-weight: 700;
+        color: #128C7E;
+        margin-bottom: 8px;
     ">
-      https://chat.whatsapp.com/KKewBN0kHiC7KtWou8V3Nj
-    </p>
-  </div>
+        WhatsApp Group - महाप्रसाद
+    </div>
+
+    <a
+        id="whatsapp-group-link"
+        href="https://chat.whatsapp.com/KKewBN0kHiC7KtWou8V3Nj"
+        style="
+            display: inline-block;
+            color: #075E54;
+            // text-decoration: underline;
+            font-size: 14px;
+            font-weight: 700;
+        "
+    >
+        Join WhatsApp Group
+    </a>
+
+</div>
+
+ 
 
   <p style="
     font-size: 12px;
@@ -769,6 +781,26 @@ export default function MahaprasadPage() {
                 pdfWidth,
                 pdfHeight
             );
+
+
+            // Make WhatsApp group link clickable in Material Seva PDF
+            const linkElement = receipt.querySelector("#whatsapp-group-link");
+
+            if (linkElement) {
+                const linkRect = linkElement.getBoundingClientRect();
+                const receiptRect = receipt.getBoundingClientRect();
+
+                const pdfScale = pdfWidth / receiptRect.width;
+
+                pdf.link(
+                    x + (linkRect.left - receiptRect.left) * pdfScale,
+                    y + (linkRect.top - receiptRect.top) * pdfScale,
+                    linkRect.width * pdfScale,
+                    linkRect.height * pdfScale,
+                    { url: linkElement.href }
+                );
+            }
+
 
             pdf.save(`Mahaprasad-${materialRegistrationSuccess}.pdf`);
 
@@ -988,30 +1020,46 @@ export default function MahaprasadPage() {
         सर्व सेवेकऱ्यांना आपली माहिती वेळेवर मिळेल.
     </div>
 
-    <div style="
-        margin-top: 12px;
-        padding: 12px;
-        background: #e8f5e9;
-        border: 1px solid #25D366;
-        border-radius: 7px;
-        text-align: center;
-    ">
-        <div style="
-            font-size: 16px;
-            font-weight: 700;
-            color: #128C7E;
-        ">
-            WhatsApp Group - महाप्रसाद
-        </div>
+   
+<div style="
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 18px;
+    padding: 16px 14px;
+    background: #e8f5e9;
+    border: 1px solid #25D366;
+    border-radius: 8px;
+    text-align: center;
+">
 
-        <div style="
-            font-size: 13px;
+    <div style="
+        font-size: 16px;
+        font-weight: 700;
+        color: #128C7E;
+        margin-bottom: 10px;
+        line-height: 1.5;
+    ">
+        WhatsApp Group - महाप्रसाद
+    </div>
+
+    <a
+        id="whatsapp-group-link"
+        href="https://chat.whatsapp.com/KKewBN0kHiC7KtWou8V3Nj"
+        style="
+            display: block;
             color: #075E54;
-            margin-top: 8px;
-            word-break: break-all;
-        ">
-            https://chat.whatsapp.com/KKewBN0kHiC7KtWou8V3Nj
-        </div>
+            text-decoration: underline;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.5;
+        "
+    >
+        Join WhatsApp Group
+    </a>
+
+</div>
+
+
     </div>
 
     <div style="
@@ -1114,7 +1162,26 @@ export default function MahaprasadPage() {
                 pdfHeight
             );
 
+            // Make WhatsApp group link clickable in PDF
+            const linkElement = receipt.querySelector("#whatsapp-group-link");
+
+            if (linkElement) {
+                const linkRect = linkElement.getBoundingClientRect();
+                const receiptRect = receipt.getBoundingClientRect();
+
+                const pdfScale = pdfWidth / receiptRect.width;
+
+                pdf.link(
+                    x + (linkRect.left - receiptRect.left) * pdfScale,
+                    y + (linkRect.top - receiptRect.top) * pdfScale,
+                    linkRect.width * pdfScale,
+                    linkRect.height * pdfScale,
+                    { url: linkElement.href }
+                );
+            }
+
             pdf.save(`Financial-Mahaprasad-${registrationSuccess}.pdf`);
+
 
         } catch (error) {
             console.error("Financial Seva PDF generation failed:", error);
@@ -1784,6 +1851,7 @@ export default function MahaprasadPage() {
                                     Your payment screenshot has been submitted.
                                     Temple volunteers will verify your payment.
                                 </p>
+                                
 
                                 <button
                                     type="button"
@@ -1812,6 +1880,35 @@ export default function MahaprasadPage() {
                                 </button>
                             </>
                         )}
+
+
+                        <div className="mt-5 rounded-xl border border-green-300 bg-green-50 p-4 text-center">
+
+                            <h3 className="font-bold text-green-800 text-lg">
+                                Join Our Mahaprasad WhatsApp Group
+                            </h3>
+
+                            <p className="mt-2 text-sm text-slate-700">
+                                कृपया आपली महाप्रसाद नोंदणी पावती आणि पेमेंट स्क्रीनशॉट
+                                खालील WhatsApp ग्रुपवर शेअर करावा, जेणेकरून मंदिरातील
+                                सर्व सेवेकऱ्यांना आपली माहिती वेळेवर मिळेल.
+                            </p>
+
+                            <a
+                                href="https://chat.whatsapp.com/KKewBN0kHiC7KtWou8V3Nj"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-4 inline-block rounded-lg bg-green-600 px-5 py-3 font-semibold text-white hover:bg-green-700"
+                            >
+                                Join WhatsApp Group
+                            </a>
+
+                            <p className="mt-3 text-xs font-semibold text-green-800">
+                                कृपया पावती आणि पेमेंट स्क्रीनशॉट WhatsApp ग्रुपवर शेअर करणे विसरू नका.
+                            </p>
+
+                        </div>
+
 
                         <p className="mp-success-footer">
                             Thank you for being part of this sacred seva.
